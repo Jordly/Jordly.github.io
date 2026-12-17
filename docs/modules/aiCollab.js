@@ -279,25 +279,13 @@ function aicSortList(list){
 
 /* ═══ 人机协同 · 页面渲染 ═══ */
 
-function renderAiCollab(){
-  aicCurTab = aicLoadTab();
-  var st = aicLoadStatus();
-  var total = 0, normalCount = 0, assetCount = 0;
-  AIC_LINES.forEach(function(line){
-    line.scenes.forEach(function(s){
-      total++;
-      var v = st[s.id] || 0;
-      if (v >= 2) normalCount++;
-      if (v >= 3) assetCount++;
-    });
-  });
-  var rate = total ? Math.round((normalCount / total) * 100) : 0;
-
-  var html = "";
-
-  // 样式（幂等：仅首次插入）
-  if (!document.getElementById("aic-style")) {
-    html += '<style id="aic-style">' +
+// 样式注入：挂到 <head>（幂等）。不能拼进模块 HTML——模块容器 innerHTML 整体替换时
+// 会把旧的 <style> 一并销毁，而重渲染时 getElementById 又恰好还能找到它，导致样式丢失（12-17 修复）
+function aicEnsureStyle(){
+  if (document.getElementById("aic-style")) return;
+  var s = document.createElement("style");
+  s.id = "aic-style";
+  s.textContent =
       '.aic-page{max-width:1200px;margin:0 auto;}' +
       '.aic-hero{background:linear-gradient(135deg,#0b9b96 0%,#3b82f6 55%,#8b5cf6 100%);border-radius:14px;padding:20px 24px;color:#fff;margin-bottom:12px;}' +
       '.aic-hero h2{font-size:19px;margin-bottom:4px;}' +
@@ -370,9 +358,26 @@ function renderAiCollab(){
       '.aic-cncard .cd{font-size:12px;color:#64748b;}' +
       '.aic-hint{font-size:12px;color:#64748b;background:#fbfdfe;border:1px dashed #e2e8f0;border-radius:10px;padding:8px 14px;margin-top:4px;}' +
       '.aic-hint b{color:#1e293b;}' +
-      '@media (max-width:860px){.aic-stats,.aic-assets{grid-template-columns:1fr;}}' +
-    '</style>';
-  }
+      '@media (max-width:860px){.aic-stats,.aic-assets{grid-template-columns:1fr;}}';
+  document.head.appendChild(s);
+}
+
+function renderAiCollab(){
+  aicCurTab = aicLoadTab();
+  aicEnsureStyle();
+  var st = aicLoadStatus();
+  var total = 0, normalCount = 0, assetCount = 0;
+  AIC_LINES.forEach(function(line){
+    line.scenes.forEach(function(s){
+      total++;
+      var v = st[s.id] || 0;
+      if (v >= 2) normalCount++;
+      if (v >= 3) assetCount++;
+    });
+  });
+  var rate = total ? Math.round((normalCount / total) * 100) : 0;
+
+  var html = "";
 
   html += '<div class="aic-page">';
 
