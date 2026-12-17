@@ -8,6 +8,7 @@
 |---|---|
 | 统一版本号 | `?v=20261217`（全站 37 个资源一致，含 vendor 自托管库）；`aiCollab.js` 为 `?v=20261217e`（配色对齐系统规范）；`cloudbase-sync.js`/`systemData.js` 为 `?v=20261217b`（12-17 下午：驾驶舱偏好数据接入云同步 ai_collab 集合 + 系统数据管理新增「人机协同数据」表） |
 | 本次用户管理修复 | `app.js`/`notifications.js` 为 `?v=20261217b`（12-17 下午：系统用户管理 9 项修复——undefined 根因/login 兜底字段/禁用登录拦截/新增密码哈希/权限校验）；login.html 为自包含页面无版本号，强刷即可 |
+| 本次用户管理修复 | `app.js`/`notifications.js` 为 `?v=20261217b`（12-17 下午：系统用户管理 9 项修复——undefined 根因/login 兜底字段/禁用登录拦截/新增密码哈希/权限校验）；login.html 为自包含页面无版本号，强刷即可 |
 | 提交哈希（HEAD） | 见 `git log -1`（文档文件自身无法写入自身哈希） |
 | 分支 | `main` |
 | 仓库 | `Jordly/Jordly.github.io`（GitHub） |
