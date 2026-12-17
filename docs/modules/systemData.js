@@ -31,6 +31,30 @@ function loadAssessments(){
 }
 loadAssessments();
 
+// ===== 人机协同驾驶舱偏好数据（3 个本机键合并为一张表展示） =====
+function _aiCollabRows(){
+  var defs = [
+    {item:'场景状态点灯', lsKey:'chansee_ai_collab_cards', desc:'22个AI场景的推进状态：0待立项/1试用中/2已常态化/3已沉淀复用'},
+    {item:'真实调用计数', lsKey:'chansee_ai_collab_usage', desc:'专家/技能/连接器的真实调用次数（"最热"排序依据）'},
+    {item:'召唤安装连接标记', lsKey:'chansee_ai_collab_actions', desc:'专家召唤/技能安装/连接器连接的启用标记'}
+  ];
+  var rows = [];
+  for (var i = 0; i < defs.length; i++) {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(defs[i].lsKey) || '{}'); } catch(e) { raw = {}; }
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+    rows.push({ item: defs[i].item, lsKey: defs[i].lsKey, desc: defs[i].desc, count: Object.keys(raw).length, content: JSON.stringify(raw) });
+  }
+  return rows;
+}
+function _refreshAiCollabTable(){
+  var td = SYSTEM_DATA_TABLES.ai_collab;
+  if (!td) return;
+  var fresh = _aiCollabRows();
+  td.data.length = 0;
+  for (var i = 0; i < fresh.length; i++) td.data.push(fresh[i]);
+}
+
 var SYSTEM_DATA_TABLES = {
   projects: {
     label: '\u{1F4CB} 项目数据表',
@@ -349,6 +373,16 @@ var SYSTEM_DATA_TABLES = {
       {key:'loadRatio', label:'负荷比', type:'number'},
       {key:'period', label:'统计周期', type:'text'}
     ]
+  },
+  ai_collab: {
+    label: '\u{1F916} 人机协同数据',
+    desc: '人机协同驾驶舱的偏好数据：22个场景推进状态（点灯）、真实调用计数、召唤/安装/连接标记。云端以 ai_collab 集合同步保存。',
+    data: _aiCollabRows(),
+    fields: [
+      {key:'item', label:'数据项', type:'text'},
+      {key:'count', label:'条目数', type:'number'},
+      {key:'content', label:'内容(JSON)', type:'text'}
+    ]
   }
 };
 
@@ -377,6 +411,7 @@ var _SD_GROUPS = [
   {key:'运营协作', icon:'🔄', desc:'运营与协同数据', tables:['issues','knowledge','handovers']},
   {key:'人员绩效', icon:'👥', desc:'人员与绩效数据', tables:['agent_performance','staff_config','workload_data','performance_weights','group_load_ratio','personnelMaster']},
   {key:'评估风控', icon:'🛡️', desc:'评估与风险数据', tables:['risk','assessments','satisfaction']},
+  {key:'人机协同', icon:'🤖', desc:'人机协同驾驶舱偏好数据', tables:['ai_collab']},
   {key:'系统管理', icon:'⚙️', desc:'系统与审计数据', tables:['personnel','sysconfig','changelog']}
 ];
 // 表→分组反向映射
@@ -420,6 +455,7 @@ function goToSystemDataTable(key) {
 
 // Placeholder - full implementation below
 var _renderSystemData = function(){
+  _refreshAiCollabTable();
   // 卡片目录视图
   if(_systemDataView === 'catalog'){
     var kw = (_systemDataCatalogSearch||'').toLowerCase().trim();
@@ -578,6 +614,7 @@ var _renderSystemData = function(){
   else if(_systemDataTab==='satisfaction') colDefs={headers:['项目ID','周期','综合感受','执行力','风险管控','沟通频率','领导评分','状态'],keys:['projectId','period','overall','execution','riskControl','commFreq','leaderScore','status'],showCb:true,numberKeys:['leaderScore']};
   else if(_systemDataTab==='risk') colDefs={headers:['项目编号','项目名称','风险类型','风险等级','触发指标','阈值','状态'],keys:['projectId','projectName','riskType','severity','indicator','threshold','status'],showCb:false,readOnly:true};
   else if(_systemDataTab==='personnelMaster') colDefs={headers:['工号','姓名','组别','职场','岗位','职级','职位等级','性别','出生年月','学历','毕业院校','状态','入职日期','直属上级'],keys:['empId','name','group','site','position','jobTitle','jobGrade','gender','birth','edu','school','status','hireDate','manager'],showCb:false,readOnly:true};
+  else if(_systemDataTab==='ai_collab') colDefs={headers:['数据项','条目数','内容(JSON)','说明'],keys:['item','count','content','desc'],showCb:false};
 
   var tableHtml = '';
   var tblClass = (_systemDataTab==='assessments') ? 'sysdata-table assess-table' : 'sysdata-table';
@@ -726,7 +763,25 @@ function _appendChangeLog(tableKey) {
     if (SYSTEM_DATA_TABLES.changelog) SYSTEM_DATA_TABLES.changelog.data = log;
   } catch(e) {}
 }
-function _saveSystemData(tableKey) { var lsKey = _SD_LS_MAP[tableKey]; var td = SYSTEM_DATA_TABLES[tableKey]; if(lsKey && td && td.data) try { safeSetItem(lsKey, JSON.stringify(td.data)); } catch(e){} if(window.CloudBaseSync) try{window.CloudBaseSync.saveAll();}catch(e){} _appendChangeLog(tableKey); }
+function _saveSystemData(tableKey) {
+  var td = SYSTEM_DATA_TABLES[tableKey];
+  // 人机协同表：每行对应一个 localStorage 键，content 为该键的 JSON 内容，解析后回写
+  if (tableKey === 'ai_collab' && td && Array.isArray(td.data)) {
+    for (var ai = 0; ai < td.data.length; ai++) {
+      var ar = td.data[ai];
+      if (!ar || !ar.lsKey) continue;
+      try {
+        var av = (typeof ar.content === 'string') ? JSON.parse(ar.content) : (ar.content || {});
+        if (!av || typeof av !== 'object' || Array.isArray(av)) av = {};
+        safeSetItem(ar.lsKey, JSON.stringify(av));
+      } catch(e) {}
+    }
+    if (window.CloudBaseSync) try { window.CloudBaseSync.saveAll(); } catch(e) {}
+    _appendChangeLog(tableKey);
+    return;
+  }
+  var lsKey = _SD_LS_MAP[tableKey]; if(lsKey && td && td.data) try { safeSetItem(lsKey, JSON.stringify(td.data)); } catch(e){} if(window.CloudBaseSync) try{window.CloudBaseSync.saveAll();}catch(e){} _appendChangeLog(tableKey);
+}
 
 function showSystemDataForm(tableKey, record, fields, editIdx){
   var m = document.getElementById('sd-form-modal'); if(m) m.remove();

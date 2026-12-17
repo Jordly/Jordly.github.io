@@ -227,7 +227,7 @@
       log('开始从云端加载所有数据...');
       _cb_syncing = true;  // 阻止 setItem 拦截器触发保存
 
-      // assessments、knowledge、risk_alerts、login_logs、staff_config、workload_data、kpi_history、data_change_log、data_permissions 为可选集合：
+      // assessments、knowledge、risk_alerts、login_logs、staff_config、workload_data、kpi_history、data_change_log、data_permissions、special_event_plans、ai_collab 为可选集合：
       // 如果云数据库里还没有这些集合，加载失败不阻止整体流程
       Promise.all([
         loadOne('projects', false),
@@ -242,7 +242,8 @@
         loadOne('kpi_history', true),
         loadOne('data_change_log', true),
         loadOne('data_permissions', true),
-        loadOne('special_event_plans', true)
+        loadOne('special_event_plans', true),
+        loadOne('ai_collab', true)
       ]).then(function(results) {
         var projects = results[0];
         var users = results[1];
@@ -257,6 +258,7 @@
         var dataChangeLog = results[10];
         var dataPermissions = results[11];
         var specialEventPlans = results[12];
+        var aiCollabPref = results[13];
         var loaded = false;
 
         if (projects && projects.length > 0) {
@@ -298,6 +300,15 @@
           localStorage.setItem('chansee_special_event_plans', JSON.stringify(specialEventPlans));
           loaded = true;
           log('已写入 localStorage: special_event_plans (' + specialEventPlans.length + ' 条)');
+        }
+        // 人机协同驾驶舱偏好数据（一个云端集合合并存 3 个本机键）
+        if (aiCollabPref && aiCollabPref.length > 0 && aiCollabPref[0]) {
+          var acp = aiCollabPref[0];
+          if (acp.cards) { try { localStorage.setItem('chansee_ai_collab_cards', JSON.stringify(acp.cards)); } catch(e) {} }
+          if (acp.usage) { try { localStorage.setItem('chansee_ai_collab_usage', JSON.stringify(acp.usage)); } catch(e) {} }
+          if (acp.actions) { try { localStorage.setItem('chansee_ai_collab_actions', JSON.stringify(acp.actions)); } catch(e) {} }
+          loaded = true;
+          log('已写入 localStorage: ai_collab（人机协同驾驶舱偏好数据）');
         }
 
         _cb_syncing = false;  // 恢复拦截器
@@ -385,8 +396,13 @@
     try { dataChangeLog = JSON.parse(localStorage.getItem('chansee_data_change_log') || '[]'); } catch(e) {}
     try { dataPermissions = JSON.parse(localStorage.getItem('chansee_data_permissions') || '[]'); } catch(e) {}
     try { specialEventPlans = JSON.parse(localStorage.getItem('chansee_special_event_plans') || '[]'); } catch(e) {}
+    var aiCards = {}, aiUsage = {}, aiActions = {};
+    try { aiCards = JSON.parse(localStorage.getItem('chansee_ai_collab_cards') || '{}') || {}; } catch(e) {}
+    try { aiUsage = JSON.parse(localStorage.getItem('chansee_ai_collab_usage') || '{}') || {}; } catch(e) {}
+    try { aiActions = JSON.parse(localStorage.getItem('chansee_ai_collab_actions') || '{}') || {}; } catch(e) {}
+    var aiCollabPref = [{ cards: aiCards, usage: aiUsage, actions: aiActions }];
 
-    // assessments、knowledge、risk_alerts、login_logs、staff_config、workload_data、kpi_history、data_change_log、data_permissions 为可选集合：
+    // assessments、knowledge、risk_alerts、login_logs、staff_config、workload_data、kpi_history、data_change_log、data_permissions、special_event_plans、ai_collab 为可选集合：
     // 如果云数据库里还没有创建这些集合，保存失败也不影响整体结果
     Promise.all([
       saveOne('projects', projects),
@@ -401,7 +417,8 @@
       saveOne('kpi_history', kpiHistory, true),
       saveOne('data_change_log', dataChangeLog, true),
       saveOne('data_permissions', dataPermissions, true),
-      saveOne('special_event_plans', specialEventPlans, true)
+      saveOne('special_event_plans', specialEventPlans, true),
+      saveOne('ai_collab', aiCollabPref, true)
     ]).then(function(results) {
       var coreOk = results[0].ok && results[1].ok && results[2].ok;
       var optionalErrors = [];
@@ -415,6 +432,7 @@
       if (!results[10].ok) optionalErrors.push('data_change_log:' + results[10].error);
       if (!results[11].ok) optionalErrors.push('data_permissions:' + results[11].error);
       if (!results[12].ok) optionalErrors.push('special_event_plans:' + results[12].error);
+      if (!results[13].ok) optionalErrors.push('ai_collab:' + results[13].error);
 
       if (coreOk) {
         if (optionalErrors.length > 0) {
@@ -504,7 +522,10 @@
       key === 'chansee_kpi_history' ||
       key === 'chansee_data_change_log' ||
       key === 'chansee_data_permissions' ||
-      key === 'chansee_special_event_plans'
+      key === 'chansee_special_event_plans' ||
+      key === 'chansee_ai_collab_cards' ||
+      key === 'chansee_ai_collab_usage' ||
+      key === 'chansee_ai_collab_actions'
     )) {
       markDirty(key);
     }
