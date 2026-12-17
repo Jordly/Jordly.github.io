@@ -15,6 +15,7 @@ function renderNotifications(){
     if (notificationFilter === "pending") return u.status === "待审核";
     if (notificationFilter === "active") return u.status === "已激活";
     if (notificationFilter === "rejected") return u.status === "已拒绝";
+    if (notificationFilter === "disabled") return u.status === "已禁用";
     return true;
   });
 
@@ -59,7 +60,7 @@ function renderNotifications(){
     ${ROLES.map(function(r){
       var count = USERS.filter(function(u){ return u.role === r; }).length;
       var pct = USERS.length > 0 ? Math.round(count / USERS.length * 100) : 0;
-      var clrs = {'超级管理员':'#8b5cf6','管理员':'#3b82f6','客服总监':'#0b9b96','客服经理':'#f59e0b','客服主管':'#6366f1','项目伙伴':'#ec4899'};
+      var clrs = {'超级管理员':'#8b5cf6','管理员':'#3b82f6','客服总监':'#0b9b96','客服经理':'#f59e0b','客服主管':'#6366f1','客服组长':'#0f6e56','项目伙伴':'#ec4899','技术伙伴':'#0b9b96','风控伙伴':'#f5222d'};
       var c = clrs[r] || '#94a3b8';
       return '<div style="display:flex;align-items:center;gap:10px;">'
         +'<span style="width:72px;font-size:12px;color:#64748b;flex-shrink:0;">'+r+'</span>'
@@ -79,6 +80,7 @@ function renderNotifications(){
     <button class="btn btn-sm ${notificationFilter==='pending'?'btn-primary':''}" style="background:var(--c-yellow-bg);color:var(--c-yellow);border-color:var(--c-yellow)" onclick="setNotificationFilter('pending')">待审核(${USERS.filter(u=>u.status==='待审核').length})</button>
     <button class="btn btn-sm ${notificationFilter==='active'?'btn-primary':''}" style="background:var(--c-green-bg);color:var(--c-green);border-color:var(--c-green)" onclick="setNotificationFilter('active')">已激活(${USERS.filter(u=>u.status==='已激活').length})</button>
     <button class="btn btn-sm ${notificationFilter==='rejected'?'btn-primary':''}" style="background:var(--c-red-bg);color:var(--c-red);border-color:var(--c-red)" onclick="setNotificationFilter('rejected')">已拒绝(${USERS.filter(u=>u.status==='已拒绝').length})</button>
+    <button class="btn btn-sm ${notificationFilter==='disabled'?'btn-primary':''}" style="background:var(--c-gray,#f1f5f9);color:#64748b;border-color:#cbd5e1" onclick="setNotificationFilter('disabled')">已禁用(${USERS.filter(u=>u.status==='已禁用').length})</button>
   </div>
 
   <div class="card">
@@ -101,9 +103,9 @@ function renderNotifications(){
             <td><div style="display:flex;align-items:center;gap:8px;"><div style="width:32px;height:32px;border-radius:50%;background:var(--c-primary-light);color:var(--c-primary);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;">${u.name ? escHtml(u.name).charAt(0) : '?'}</div><span style="font-weight:500;">${escHtml(u.name || '未命名')}</span></div></td>
             <td>${escHtml(u.username)}</td>
             <td><span class="badge ${roleBadge[u.role]||'badge-gray'}">${escHtml(u.role)}</span></td>
-            <td><span class="badge ${statusBadge[u.status]||'badge-gray'}">${u.status}</span></td>
-            <td>${u.registerTime}</td>
-            <td><div style="font-size:12px;color:var(--c-text-2);">${u.phone}<br/>${u.email}</div></td>
+            <td><span class="badge ${statusBadge[u.status]||'badge-gray'}">${u.status || '&#x2014;'}</span></td>
+            <td>${u.registerTime || '&#x2014;'}</td>
+            <td><div style="font-size:12px;color:var(--c-text-2);">${(u.phone || '&#x2014;')}<br/>${(u.email || '&#x2014;')}</div></td>
             <td>${u.approvedBy || "&#x2014;"}</td>
             <td class="actions">
               ${u.status === "待审核" ? `
@@ -139,7 +141,11 @@ function approveUser(userId, action){
   if (action === "同意") {
     user.status = "已激活";
     user.approvedBy = currentUser ? currentUser.name : "admin";
-    if (!user.role) user.role = "新用户";
+    // 体检 P1-7：原默认角色"新用户"不在权限体系 ROLES 中，批下来无处配置权限；
+    // 改为授予内置的"客服主管"（若权限体系被自定义则取第一个非管理角色兜底）
+    if (!user.role || ROLES.indexOf(user.role) === -1) {
+      user.role = ROLES.indexOf("客服主管") > -1 ? "客服主管" : (ROLES.find(r => r !== "超级管理员" && r !== "管理员") || "客服主管");
+    }
     saveUsers();
     showToast('已同意 '+user.name+' 的注册申请，账号已激活', 'success');
   } else if (action === "拒绝") {
@@ -228,6 +234,9 @@ function disableUser(userId){
   const user = USERS.find(u => u.id === userId);
   if (!user) return;
   if (user.role === "超级管理员") { showToast('不能禁用超级管理员', 'error'); return; }
+  // 体检 P1-5：防止禁用自己导致无法再登录
+  if (currentUser && user.username === currentUser.username) { showToast('不能禁用当前登录账号', 'error'); return; }
+  if (user.role === "管理员" && !isSuperAdmin()) { showToast('仅超级管理员可禁用管理员账号', 'error'); return; }
   showConfirmModal('确定要禁用用户 <strong>'+user.name+'</strong> 吗？', '确认禁用', function(){
     user.status = "已禁用";
     saveUsers();
@@ -248,6 +257,10 @@ function deleteUser(userId){
   const user = USERS.find(u => u.id === userId);
   if (!user) return;
   if (user.role === "超级管理员") { showToast('不能删除超级管理员', 'error'); return; }
+  // 体检 P1-5：删除属高危操作，仅超级管理员可执行（原来只在按钮显示层控制）；且不能删除自己
+  if (!isSuperAdmin()) { showToast('仅超级管理员可删除用户', 'error'); return; }
+  if (currentUser && user.username === currentUser.username) { showToast('不能删除当前登录账号', 'error'); return; }
+  if (user.role === "管理员") { showToast('不能删除管理员账号，请先改角色或禁用', 'error'); return; }
   showConfirmModal('确定要删除用户 <strong>'+user.name+'</strong> 吗？<br><span style="color:#f5222d">此操作不可恢复！</span>', '确认删除', function(){
     const idx = USERS.findIndex(u => u.id === userId);
     if (idx > -1) USERS.splice(idx, 1);
@@ -262,7 +275,8 @@ function showAddUser(){
   var old = document.getElementById('adduser-modal-overlay');
   if(old) old.remove();
   var roleOptions = ROLES.map(function(r){
-    return '<option value="'+r+'">'+r+'</option>';
+    // 体检 P1-4：角色名可在权限管理中自定义，属用户可控输入，需转义防注入
+    return '<option value="'+escHtml(r)+'">'+escHtml(r)+'</option>';
   }).join('');
   var modalHtml = ''
   +'<div class="modal-overlay" id="adduser-modal-overlay" onclick="if(event.target===this)closeAddUserModal()">'
@@ -309,17 +323,26 @@ function confirmAddUser(){
   var password = document.getElementById('adduser-password').value.trim();
   var role = document.getElementById('adduser-role').value;
   if(!name || !username || !password){ showToast('请填写姓名、账号和密码', 'warning'); return; }
+  if(password.length < 6){ showToast('初始密码至少6位', 'warning'); return; }
   if(USERS.some(function(u){ return u.username === username; })){ showToast('账号 "'+username+'" 已存在', 'error'); return; }
-  var newUser = {
-    id: "U" + String(USERS.length + 1).padStart(3, "0"),
-    name: name, username: username, password: password, role: role,
-    status: "已激活", registerTime: new Date().toISOString().slice(0, 10),
-    phone: "", email: "", approvedBy: currentUser ? currentUser.name : "admin", remark: ""
-  };
-  USERS.push(newUser);
-  saveUsers();
-  closeAddUserModal();
-  renderModule("notifications");
+  // 体检 P1-6：id 改为取现有最大序号+1，避免删除用户后 length+1 撞号（按 id 找人会误伤）
+  var maxNo = 0;
+  USERS.forEach(function(u){ var m = /^U(\d+)$/.exec(String(u.id || '')); if (m) maxNo = Math.max(maxNo, parseInt(m[1], 10)); });
+  var newId = "U" + String(maxNo + 1).padStart(3, "0");
+  // 体检 P0-3：初始密码不再存明文，走与登录/重置密码一致的哈希链路
+  hashPassword(password).then(function(hashed){
+    var newUser = {
+      id: newId,
+      name: name, username: username, password: hashed, role: role,
+      status: "已激活", registerTime: new Date().toISOString().slice(0, 10),
+      phone: "", email: "", approvedBy: currentUser ? currentUser.name : "admin", remark: ""
+    };
+    USERS.push(newUser);
+    saveUsers();
+    closeAddUserModal();
+    renderModule("notifications");
+    showToast('已创建用户 '+name+'，初始密码已加密保存', 'success');
+  });
 }
 
 

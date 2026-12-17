@@ -1100,8 +1100,8 @@
 
         // 内置默认用户（首次部署时兜底），密码已预哈希
         var defaultUsers = [
-          {id:"U001", username:"admin", password:"$SHA$344bba4200ad08694896aafa0b7507101798ac975744914bcc40856e87c3626d", name:"admin", nickname:"", role:"超级管理员", position:"", birthday:""},
-          {id:"U002", username:"jordly", password:"$SHA$530875c3cfd0e165ec4a397bc735bb8697d71950dd02da699d95651928fc8958", name:"jordly", nickname:"", role:"管理员", position:"", birthday:""}
+          {id:"U001", username:"admin", password:"$SHA$344bba4200ad08694896aafa0b7507101798ac975744914bcc40856e87c3626d", name:"admin", nickname:"", role:"超级管理员", position:"", birthday:"", status:"已激活", registerTime:"2025-01-01", phone:"", email:"", approvedBy:"system", remark:""},
+          {id:"U002", username:"jordly", password:"$SHA$530875c3cfd0e165ec4a397bc735bb8697d71950dd02da699d95651928fc8958", name:"jordly", nickname:"", role:"管理员", position:"", birthday:"", status:"已激活", registerTime:"2025-03-15", phone:"", email:"", approvedBy:"admin", remark:""}
         ];
         // 从 localStorage 读取用户数据，然后合并默认用户（默认用户覆盖同名旧数据）
         var savedUsers = [];
@@ -1141,6 +1141,23 @@
           btn.disabled = false;
           btn.style.opacity = '1';
           showToast('用户名或密码错误', 'error');
+          return;
+        }
+        // 账号状态校验：已禁用/已拒绝的账号不允许登录（2026-12-17 · 用户管理体检 P0-2）
+        if (foundUser.status === '已禁用') {
+          recordFailedLogin(username);
+          btnText.textContent = '登 录';
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          showToast('该账号已被禁用，请联系管理员', 'error');
+          return;
+        }
+        if (foundUser.status === '已拒绝') {
+          recordFailedLogin(username);
+          btnText.textContent = '登 录';
+          btn.disabled = false;
+          btn.style.opacity = '1';
+          showToast('该账号的注册申请已被拒绝，请联系管理员', 'error');
           return;
         }
         // 验证密码（支持 PBKDF2/$SHA$/明文三种格式，老格式验证通过后自动升级）

@@ -574,11 +574,34 @@ var DEFAULT_PROJECTS = [
 
 // 初始化 USERS
 var USERS = [];
+// 用户字段迁移补全（2026-12-17 · 用户管理体检 P0-1）：
+// 早期版本 login.html 兜底用户缺 status/registerTime/phone/email/approvedBy 字段，
+// 导致系统用户管理表格显示 undefined；此处对存量数据一次性补全默认值。
+function normalizeUsers(list){
+  if (!Array.isArray(list)) return list;
+  var changed = false;
+  list.forEach(function(u){
+    if (!u || typeof u !== 'object') return;
+    if (u.status === undefined || u.status === null || u.status === '') { u.status = '已激活'; changed = true; }
+    if (u.registerTime === undefined || u.registerTime === null) { u.registerTime = ''; changed = true; }
+    if (u.phone === undefined || u.phone === null) { u.phone = ''; changed = true; }
+    if (u.email === undefined || u.email === null) { u.email = ''; changed = true; }
+    if (u.approvedBy === undefined || u.approvedBy === null) { u.approvedBy = ''; changed = true; }
+    if (u.remark === undefined || u.remark === null) { u.remark = ''; changed = true; }
+  });
+  return changed ? list : list;
+}
 (function initUsers() {
   var raw = safeGetItem('chansee_users');
   if (raw && raw !== 'null' && raw !== '[]') {
     try {
       USERS = JSON.parse(raw);
+      var before = JSON.stringify(USERS);
+      USERS = normalizeUsers(USERS);
+      if (JSON.stringify(USERS) !== before) {
+        safeSetItem('chansee_users', JSON.stringify(USERS));
+        console.log('[initUsers] 已补全存量用户缺失字段');
+      }
       return;
     } catch(e) { console.error('[initUsers] 用户数据损坏:', e); }
   }
