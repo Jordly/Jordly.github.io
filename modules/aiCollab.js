@@ -10,6 +10,7 @@
 
 var AIC_STORAGE_KEY = "chansee_ai_collab_cards";
 var AIC_USAGE_KEY = "chansee_ai_collab_usage";
+var AIC_ACTIONS_KEY = "chansee_ai_collab_actions";
 var AIC_TAB_KEY = "chansee_ai_collab_tab";
 var AIC_STATUS = ["待立项", "试用中", "已常态化", "已沉淀复用"];
 var AIC_TABS = [
@@ -185,6 +186,28 @@ function aicBumpUsage(name){
   try { localStorage.setItem(AIC_USAGE_KEY, JSON.stringify(u)); } catch(e){}
 }
 
+// 召唤/安装启用意向（localStorage；专家"已召唤"/技能"已安装"，首次点击计入真实调用）
+function aicLoadActions(){
+  try {
+    var raw = localStorage.getItem(AIC_ACTIONS_KEY);
+    if (raw) return JSON.parse(raw) || {};
+  } catch(e){}
+  return {};
+}
+
+function aicMark(kind, name, ev){
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (!name) return;
+  var m = aicLoadActions();
+  if (!m[name]) {
+    m[name] = true;
+    try { localStorage.setItem(AIC_ACTIONS_KEY, JSON.stringify(m)); } catch(e){}
+    aicBumpUsage(name);
+  }
+  try { if (typeof _moduleCache !== "undefined" && _moduleCache) _moduleCache["aiCollab"] = null; } catch(e){}
+  renderModule("aiCollab");
+}
+
 // 点击场景卡状态徽章：待立项 → 试用中 → 已常态化 → 已沉淀复用 → 待立项（循环）
 function aicCycleStatus(sceneId, ev){
   if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -342,8 +365,8 @@ function aicEnsureStyle(){
       '.aic-sortbar{margin-left:auto;display:flex;gap:6px;}' +
       '.aic-sortbtn{border:1px solid #e2e8f0;background:#fff;color:#475569;font-family:inherit;font-size:12px;border-radius:99px;padding:3px 12px;cursor:pointer;}' +
       '.aic-sortbtn.on{background:#8b5cf6;border-color:#8b5cf6;color:#fff;}' +
-      '.aic-xcard{background:#fbfdfe;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;}' +
-      '.aic-xcard b.xn{font-size:14.5px;color:#1e293b;}' +
+      '.aic-xcard{background:#fbfdfe;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;position:relative;}' +
+      '.aic-xcard b.xn{font-size:14.5px;color:#1e293b;padding-right:64px;}' +
       '.aic-xcard .xd{font-size:12.5px;color:#64748b;}' +
       '.aic-xtags{display:flex;flex-wrap:wrap;gap:5px;}' +
       '.aic-xtag{font-size:11.5px;color:#64748b;background:#f1f5f9;border-radius:6px;padding:2px 8px;}' +
@@ -353,6 +376,18 @@ function aicEnsureStyle(){
       '.aic-dot.ready{background:#3b82f6;}' +
       '.aic-dot.later{background:#94a3b8;}' +
       '.aic-use{color:#8b5cf6;}' +
+      '.aic-act{position:absolute;top:10px;right:12px;opacity:0;transition:opacity .15s;border:none;font-family:inherit;font-weight:700;font-size:12px;border-radius:99px;padding:4px 14px;cursor:pointer;}' +
+      '.aic-act.summon{background:#0b9b96;color:#fff;}' +
+      '.aic-act.install{background:#3b82f6;color:#fff;}' +
+      '.aic-act.done{background:#e2e8f0;color:#64748b;cursor:default;}' +
+      '.aic-xcard:hover .aic-act{opacity:1;}' +
+      '.aic-srows{display:flex;flex-direction:column;gap:6px;}' +
+      '.aic-srow{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:7px 12px;}' +
+      '.aic-srow:hover{border-color:#c7d2fe;}' +
+      '.aic-sno{font-size:11px;font-weight:700;color:#64748b;background:#f1f5f9;border-radius:6px;padding:1px 6px;flex-shrink:0;}' +
+      '.aic-sname{font-size:13px;color:#1e293b;}' +
+      '.aic-sback{font-size:11.5px;flex-shrink:0;}' +
+      '.aic-lprog{font-size:11.5px;color:#64748b;margin-left:auto;}' +
       '.aic-cncard{background:#fbfdfe;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;}' +
       '.aic-cncard b.cn{font-size:14px;color:#1e293b;display:flex;align-items:center;gap:6px;}' +
       '.aic-cncard .cd{font-size:12px;color:#64748b;}' +
@@ -438,42 +473,32 @@ function aicRenderFace(st, rate, normalCount, assetCount, total){
       '<div class="aic-asset"><b>🧭 方法论资产</b><small>SOP、预案模板、带教课程、提示词库 → 承接规范 / 预案 / 知识池</small></div>' +
     '</div>';
 
-  // 线 + 点 · 三条常驻分区 × 22 张场景卡
+  // 线 + 点 · 三条常驻分区（总览只做骨架概览；专家/技能/连接器明细见对应页签）
   AIC_LINES.forEach(function(line){
+    var lineNormal = 0;
+    line.scenes.forEach(function(s){ if ((st[s.id] || 0) >= 2) lineNormal++; });
     html += '<div class="aic-line">' +
       '<div class="aic-line-head" style="border-left-color:' + line.color + ';">' +
-        '<h3 style="color:' + line.color + ';">' + aicEsc(line.name) + ' · ' + line.scenes.length + ' 点</h3>' +
+        '<h3 style="color:' + line.color + ';">' + aicEsc(line.name) + ' · ' + line.scenes.length + ' 个场景</h3>' +
         '<span class="aic-line-goal">线目标：' + aicEsc(line.goal) + '</span>' +
+        '<span class="aic-lprog">已常态化 ' + lineNormal + ' / ' + line.scenes.length + '</span>' +
       '</div>' +
       '<div class="aic-line-assets">主要沉淀资产：' + aicEsc(line.assets) + '</div>' +
-      '<div class="aic-cards">';
+      '<div class="aic-srows">';
     line.scenes.forEach(function(s){
       var v = st[s.id] || 0;
-      // 资源挂载区（点击跳对应维度 Tab 并累计真实调用计数）
-      var mounts = "";
-      if (s.ex)  mounts += '<span class="aic-mchip" onclick="aicGoResource(\'expert\',\'' + aicEsc(s.ex) + '\',event)" title="推荐专家，点击查看">👤' + aicEsc(s.ex) + '</span>';
-      (s.sk || []).forEach(function(sk){
-        mounts += '<span class="aic-mchip" onclick="aicGoResource(\'skill\',\'' + aicEsc(sk) + '\',event)" title="所需技能，点击查看">⚡' + aicEsc(sk) + '</span>';
-      });
-      (s.cn || []).forEach(function(cn){
-        mounts += '<span class="aic-mchip" onclick="aicGoResource(\'conn\',\'' + aicEsc(cn) + '\',event)" title="所需连接器，点击查看">🔗' + aicEsc(cn) + '</span>';
-      });
-      html += '<div class="aic-card">' +
-        '<div class="aic-card-top"><span class="aic-no">' + (s.id < 10 ? "0" + s.id : s.id) + '</span><b class="aic-name">' + aicEsc(s.name) + '</b></div>' +
-        '<div class="aic-do">' + aicEsc(s.do) + '</div>' +
-        (mounts ? '<div class="aic-mount">' + mounts + '</div>' : '') +
-        '<div class="aic-card-foot">' +
-          '<a class="aic-back" href="javascript:void(0)" onclick="aicGoModule(\'' + s.back + '\')" title="成果回流模块，点击直达">→ ' + aicEsc(s.backName) + '</a>' +
-          '<span class="aic-owner">频率 ' + aicEsc(s.freq) + ' · 负责人 待定</span>' +
-        '</div>' +
-        '<div><button type="button" class="aic-status aic-st' + v + '" onclick="aicCycleStatus(' + s.id + ', event)" title="点击切换状态：待立项 → 试用中 → 已常态化 → 已沉淀复用">' + AIC_STATUS[v] + '</button></div>' +
+      html += '<div class="aic-srow">' +
+        '<span class="aic-sno">' + (s.id < 10 ? "0" + s.id : s.id) + '</span>' +
+        '<b class="aic-sname">' + aicEsc(s.name) + '</b>' +
+        '<a class="aic-back aic-sback" href="javascript:void(0)" onclick="aicGoModule(\'' + s.back + '\')" title="成果回流模块，点击直达">→ ' + aicEsc(s.backName) + '</a>' +
+        '<button type="button" class="aic-status aic-st' + v + '" style="margin-left:auto;" onclick="aicCycleStatus(' + s.id + ', event)" title="点击切换状态：待立项 → 试用中 → 已常态化 → 已沉淀复用">' + AIC_STATUS[v] + '</button>' +
       '</div>';
     });
     html += '</div></div>';
   });
 
   // 操作提示
-  html += '<div class="aic-hint"><b>怎么用：</b>① 场景卡状态徽章点击流转「待立项 → 试用中 → 已常态化 → 已沉淀复用」，总览三指标实时联动；② 卡片上「→ 模块名」直达成果回流模块；③ 卡片上 👤/⚡/🔗 小标签 = 该场景挂载的专家/技能/连接器，点击进入对应维度；④ 负责人填写与 AI 工具真实接入为第二步内容，逐卡片点亮时再做。</div>';
+  html += '<div class="aic-hint"><b>怎么用：</b>① 总览只看骨架：三指标 × 飞轮 × 三层资产 × 三线场景清单；② 状态徽章点击流转「待立项 → 试用中 → 已常态化 → 已沉淀复用」，总览三指标实时联动；③ 「→ 模块名」直达成果回流模块；④ 专家/技能/连接器的明细（召唤、安装、挂载关系、输入输出）请至对应页签查看。</div>';
   return html;
 }
 
@@ -490,8 +515,10 @@ function aicRenderExperts(){
   if (!list.length) html += '<div class="aic-hint">该分类下暂无专家，请切换分类。</div>';
   list.forEach(function(x){
     var use = aicUsageOf(x.name);
+    var done = !!aicLoadActions()[x.name];
     var scenesTxt = x.scenes.length ? x.scenes.map(function(id){ return id < 10 ? "0" + id : id; }).join("、") : "—";
     html += '<div class="aic-xcard">' +
+      '<button type="button" class="aic-act summon' + (done ? " done" : "") + '" onclick="aicMark(\'x\',\'' + aicEsc(x.name) + '\',event)" title="召唤该专家（记录启用意向并计入真实调用）">' + (done ? "已召唤" : "召唤") + '</button>' +
       '<b class="xn">👤 ' + aicEsc(x.name) + '</b>' +
       '<div class="xd">' + aicEsc(x.desc) + '</div>' +
       '<div class="aic-xtags">' + x.tags.map(function(t){ return '<span class="aic-xtag">' + aicEsc(t) + '</span>'; }).join("") + '</div>' +
@@ -500,7 +527,7 @@ function aicRenderExperts(){
         '<span style="margin-left:auto;">' + aicEsc(AIC_LINE_NAMES[x.line] || "") + '</span></div>' +
     '</div>';
   });
-  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>专家 = AI 扮演的职能角色（提示词角色包），第二步逐场景点亮时绑定真实 AI 工具；「已被调用」来自你在场景卡上点击 👤 挂载标签的真实计数。</div>';
+  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>专家 = AI 扮演的职能角色（提示词角色包）；鼠标悬停卡片出现「召唤」按钮，点击记录启用意向并计入真实调用（再次点击不变）；提示词角色包绑定真实 AI 工具为第二步内容，逐场景点亮时启用。</div>';
   return html;
 }
 
@@ -515,9 +542,11 @@ function aicRenderSkills(){
   if (!list.length) html += '<div class="aic-hint">该分类下暂无技能，请切换分类。</div>';
   list.forEach(function(x){
     var use = aicUsageOf(x.name);
+    var done = !!aicLoadActions()[x.name];
     var catName = "";
     AIC_SKILL_CATS.forEach(function(c){ if (c.id === x.cat) catName = c.name; });
     html += '<div class="aic-xcard">' +
+      '<button type="button" class="aic-act install' + (done ? " done" : "") + '" onclick="aicMark(\'s\',\'' + aicEsc(x.name) + '\',event)" title="安装该技能（记录启用意向并计入真实调用）">' + (done ? "已安装" : "安装") + '</button>' +
       '<b class="xn">⚡ ' + aicEsc(x.name) + '</b>' +
       '<div class="xd">适用场景：' + aicEsc(x.scene) + '</div>' +
       '<div class="xd">输入 ' + aicEsc(x.input) + ' → 输出 ' + aicEsc(x.output) + '</div>' +
@@ -526,7 +555,7 @@ function aicRenderSkills(){
         '<span style="margin-left:auto;">' + aicEsc(catName) + '</span></div>' +
     '</div>';
   });
-  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>技能 = AI 干活的标准化能力包；「已被调用」来自你在场景卡上点击 ⚡ 挂载标签的真实计数；提示词模板入口第二步启用。</div>';
+  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>技能 = AI 干活的标准化能力包；鼠标悬停卡片出现「安装」按钮，点击记录启用意向并计入真实调用（再次点击不变）；提示词模板入口第二步启用。</div>';
   return html;
 }
 
