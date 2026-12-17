@@ -208,6 +208,26 @@ function aicMark(kind, name, ev){
   renderModule("aiCollab");
 }
 
+// 总览三线大卡：展开/收起场景清单（会话级状态，不落库）
+var aicOpenLine = null;
+function aicToggleLine(lineId){
+  aicOpenLine = (aicOpenLine === lineId) ? null : lineId;
+  try { if (typeof _moduleCache !== "undefined" && _moduleCache) _moduleCache["aiCollab"] = null; } catch(e){}
+  renderModule("aiCollab");
+}
+
+// 连接器连接/断开（localStorage；首次连接计入真实调用；CloudBase 数据层默认已连接）
+function aicConnect(name, ev){
+  if (ev && ev.stopPropagation) ev.stopPropagation();
+  if (!name) return;
+  var m = aicLoadActions();
+  if (m[name]) { delete m[name]; }
+  else { m[name] = true; aicBumpUsage(name); }
+  try { localStorage.setItem(AIC_ACTIONS_KEY, JSON.stringify(m)); } catch(e){}
+  try { if (typeof _moduleCache !== "undefined" && _moduleCache) _moduleCache["aiCollab"] = null; } catch(e){}
+  renderModule("aiCollab");
+}
+
 // 点击场景卡状态徽章：待立项 → 试用中 → 已常态化 → 已沉淀复用 → 待立项（循环）
 function aicCycleStatus(sceneId, ev){
   if (ev && ev.stopPropagation) ev.stopPropagation();
@@ -388,9 +408,22 @@ function aicEnsureStyle(){
       '.aic-sname{font-size:13px;color:#1e293b;}' +
       '.aic-sback{font-size:11.5px;flex-shrink:0;}' +
       '.aic-lprog{font-size:11.5px;color:#64748b;margin-left:auto;}' +
-      '.aic-cncard{background:#fbfdfe;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;}' +
-      '.aic-cncard b.cn{font-size:14px;color:#1e293b;display:flex;align-items:center;gap:6px;}' +
+      '.aic-cncard{background:#fbfdfe;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;position:relative;}' +
+      '.aic-cncard b.cn{font-size:14px;color:#1e293b;display:flex;align-items:center;gap:6px;padding-right:64px;}' +
       '.aic-cncard .cd{font-size:12px;color:#64748b;}' +
+      '.aic-cncard:hover .aic-act{opacity:1;}' +
+      '.aic-act.connect{background:#16a34a;color:#fff;}' +
+      '.aic-lcard{background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:12px;overflow:hidden;}' +
+      '.aic-lchead{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;border-left:4px solid;flex-wrap:wrap;}' +
+      '.aic-lchead:hover{background:#fbfdfe;}' +
+      '.aic-lcno{font-size:13px;font-weight:700;color:#fff;border-radius:8px;padding:3px 12px;flex-shrink:0;}' +
+      '.aic-lcgoal{font-size:13px;color:#334155;}' +
+      '.aic-lcstat{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;}' +
+      '.aic-pbar{width:170px;height:6px;background:#f1f5f9;border-radius:99px;overflow:hidden;}' +
+      '.aic-pfill{display:block;height:100%;border-radius:99px;}' +
+      '.aic-lcnum{font-size:11.5px;color:#64748b;}' +
+      '.aic-ltoggle{font-size:12px;color:#3b82f6;font-weight:600;flex-shrink:0;}' +
+      '.aic-lcbody{padding:0 18px 14px 22px;}' +
       '.aic-hint{font-size:12px;color:#64748b;background:#fbfdfe;border:1px dashed #e2e8f0;border-radius:10px;padding:8px 14px;margin-top:4px;}' +
       '.aic-hint b{color:#1e293b;}' +
       '@media (max-width:860px){.aic-stats,.aic-assets{grid-template-columns:1fr;}}';
@@ -473,32 +506,42 @@ function aicRenderFace(st, rate, normalCount, assetCount, total){
       '<div class="aic-asset"><b>🧭 方法论资产</b><small>SOP、预案模板、带教课程、提示词库 → 承接规范 / 预案 / 知识池</small></div>' +
     '</div>';
 
-  // 线 + 点 · 三条常驻分区（总览只做骨架概览；专家/技能/连接器明细见对应页签）
+  // 线 + 点 · 三条业务主线大卡（默认收起=总览只看逻辑；点击展开该线场景清单）
   AIC_LINES.forEach(function(line){
-    var lineNormal = 0;
-    line.scenes.forEach(function(s){ if ((st[s.id] || 0) >= 2) lineNormal++; });
-    html += '<div class="aic-line">' +
-      '<div class="aic-line-head" style="border-left-color:' + line.color + ';">' +
-        '<h3 style="color:' + line.color + ';">' + aicEsc(line.name) + ' · ' + line.scenes.length + ' 个场景</h3>' +
-        '<span class="aic-line-goal">线目标：' + aicEsc(line.goal) + '</span>' +
-        '<span class="aic-lprog">已常态化 ' + lineNormal + ' / ' + line.scenes.length + '</span>' +
-      '</div>' +
-      '<div class="aic-line-assets">主要沉淀资产：' + aicEsc(line.assets) + '</div>' +
-      '<div class="aic-srows">';
+    var ln = 0, la = 0;
     line.scenes.forEach(function(s){
       var v = st[s.id] || 0;
-      html += '<div class="aic-srow">' +
+      if (v >= 2) ln++;
+      if (v >= 3) la++;
+    });
+    var pct = line.scenes.length ? Math.round((ln / line.scenes.length) * 100) : 0;
+    var open = aicOpenLine === line.id;
+    var rows = "";
+    line.scenes.forEach(function(s){
+      var v = st[s.id] || 0;
+      rows += '<div class="aic-srow">' +
         '<span class="aic-sno">' + (s.id < 10 ? "0" + s.id : s.id) + '</span>' +
         '<b class="aic-sname">' + aicEsc(s.name) + '</b>' +
         '<a class="aic-back aic-sback" href="javascript:void(0)" onclick="aicGoModule(\'' + s.back + '\')" title="成果回流模块，点击直达">→ ' + aicEsc(s.backName) + '</a>' +
         '<button type="button" class="aic-status aic-st' + v + '" style="margin-left:auto;" onclick="aicCycleStatus(' + s.id + ', event)" title="点击切换状态：待立项 → 试用中 → 已常态化 → 已沉淀复用">' + AIC_STATUS[v] + '</button>' +
       '</div>';
     });
-    html += '</div></div>';
+    html += '<div class="aic-lcard">' +
+      '<div class="aic-lchead" style="border-left-color:' + line.color + ';" onclick="aicToggleLine(\'' + line.id + '\')" title="点击' + (open ? "收起" : "展开") + '该线场景清单">' +
+        '<span class="aic-lcno" style="background:' + line.color + ';">' + aicEsc(line.name) + '</span>' +
+        '<span class="aic-lcgoal">' + aicEsc(line.goal) + '</span>' +
+        '<span class="aic-lcstat">' +
+          '<span class="aic-pbar"><span class="aic-pfill" style="width:' + pct + '%;background:' + line.color + ';"></span></span>' +
+          '<span class="aic-lcnum">' + line.scenes.length + ' 个场景 · 已常态化 ' + ln + ' · 已沉淀复用 ' + la + '</span>' +
+        '</span>' +
+        '<span class="aic-ltoggle">' + (open ? "收起清单 ▴" : "展开清单 ▾") + '</span>' +
+      '</div>' +
+      (open ? '<div class="aic-lcbody"><div class="aic-line-assets">主要沉淀资产：' + aicEsc(line.assets) + '</div><div class="aic-srows">' + rows + '</div></div>' : '') +
+    '</div>';
   });
 
-  // 操作提示
-  html += '<div class="aic-hint"><b>怎么用：</b>① 总览只看骨架：三指标 × 飞轮 × 三层资产 × 三线场景清单；② 状态徽章点击流转「待立项 → 试用中 → 已常态化 → 已沉淀复用」，总览三指标实时联动；③ 「→ 模块名」直达成果回流模块；④ 专家/技能/连接器的明细（召唤、安装、挂载关系、输入输出）请至对应页签查看。</div>';
+  // 操作提示：讲清"点线面"逻辑
+  html += '<div class="aic-hint"><b>怎么读懂这页（点 → 线 → 面）：</b>① <b>点</b>=清单里的每一行，一个 AI 提效场景，状态徽章点击流转「待立项 → 试用中 → 已常态化 → 已沉淀复用」，「→ 模块名」直达成果回流模块；② <b>线</b>=三张大卡，服务/管理/运营三条业务主线，默认收起只看进度，干活时点开清单；③ <b>面</b>=顶部的三指标、闭环飞轮、三层资产底座，是全部场景汇成的协同全景；④ 明细看对应页签：专家=谁来干、技能=怎么干、连接器=用什么系统数据干。</div>';
   return html;
 }
 
@@ -566,17 +609,20 @@ function aicRenderConnectors(){
     [{v:"all", n:"全部"}].concat(AIC_CONN_GROUPS.map(function(g){ return {v:g.id, n:g.name}; })), aicConnFilter);
   var list = AIC_CONNECTORS.filter(function(x){ return aicConnFilter === "all" || x.group === aicConnFilter; });
   html += '<div class="aic-cards">';
+  var actions = aicLoadActions();
   list.forEach(function(x){
     var groupName = "";
     AIC_CONN_GROUPS.forEach(function(g){ if (g.id === x.group) groupName = g.name; });
     var scenesTxt = x.scenes.length ? x.scenes.map(function(id){ return id < 10 ? "0" + id : id; }).join("、") : "—";
+    var connected = x.status === "on" || !!actions[x.name];
     html += '<div class="aic-cncard">' +
-      '<b class="cn"><span class="aic-dot ' + x.status + '"></span>' + aicEsc(x.name) + '</b>' +
-      '<div class="cd">可接数据：' + aicEsc(x.data) + '</div>' +
+      '<button type="button" class="aic-act connect' + (connected ? " done" : "") + '" onclick="aicConnect(\'' + aicEsc(x.name) + '\',event)" title="' + (connected ? "点击断开连接" : "连接该系统（记录连接状态并计入真实调用）") + '">' + (connected ? "已连接" : "连接") + '</button>' +
+      '<b class="cn"><span class="aic-dot ' + (connected ? "on" : x.status) + '"></span>' + aicEsc(x.name) + '</b>' +
+      '<div class="cd">' + aicEsc(x.data) + '</div>' +
       '<div class="aic-xmeta"><span>可驱动场景：' + aicEsc(scenesTxt) + '</span><span style="margin-left:auto;">' + aicEsc(groupName) + '</span></div>' +
     '</div>';
   });
-  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>连接器为目录展示页（非真实 API 接入）——🟢 绿点=已连接、🔵 蓝点=可接入（平台支持但尚未开通）、⚪ 灰点=暂缓。当前仅腾讯云 CloudBase 为已连接（系统自带云同步），其余为可接入候选，逐个接入时再点亮。</div>';
+  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>鼠标悬停卡片出现「连接」按钮——点击记录该系统接入状态（圆点变🟢，再次点击断开），真实接入配置在第二步逐个进行；🟢 绿点=已连接、🔵 蓝点=可接入（平台支持但尚未开通）、⚪ 灰点=暂缓。腾讯云 CloudBase 为系统自带云同步、默认已连接。</div>';
   return html;
 }
 
