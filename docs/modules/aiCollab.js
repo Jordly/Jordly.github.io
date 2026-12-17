@@ -33,7 +33,7 @@ var AIC_LINES = [
       {id:5,  name:"工单智能分类路由",   do:"AI 自动分类、定责、路由工单",     freq:"实时", back:"operation",  backName:"服务与进度追踪", ex:"工单路由专家", sk:["工单分类路由"], cn:["淘宝/天猫","京东"]},
       {id:6,  name:"客户情绪与升级预警", do:"实时识别客户不满，提前介入止损",  freq:"实时", back:"risk",       backName:"项目风险预警池", ex:"VOC 分析专家", sk:["情绪识别"], cn:["乐卖通"]}
     ]},
-  { id:"mgr", name:"管理线", color:"#3b82f6", goal:"把管人管日常的重复劳动交给 AI",
+  { id:"mgr", name:"管理线", color:"#2563eb", goal:"把管人管日常的重复劳动交给 AI",
     assets:"报表模板 · 带教课程包 · 预案模板",
     scenes:[
       {id:7,  name:"日报 / 周报 / 月报生成", do:"AI 汇总数据成稿",                 freq:"每日", back:"dashboard",   backName:"项目总览看板", ex:"日报周报专家", sk:["日报生成"], cn:["腾讯文档"]},
@@ -45,7 +45,7 @@ var AIC_LINES = [
       {id:13, name:"大促预案起草与演练",     do:"AI 按历史数据起草预案、模拟问答", freq:"按季", back:"eventPlan",   backName:"特殊活动预案管理", ex:"大促预案专家", sk:["预案起草"], cn:["淘宝/天猫"]},
       {id:14, name:"目标拆解与进度提醒",     do:"AI 把大目标拆到人/到周并跟踪",    freq:"每周", back:"target",      backName:"目标与权责管理", ex:"日报周报专家", sk:["待办跟踪催办"], cn:["钉钉"]}
     ]},
-  { id:"ops", name:"运营线", color:"#8b5cf6", goal:"把经验变成可复用的资产",
+  { id:"ops", name:"运营线", color:"#534ab7", goal:"把经验变成可复用的资产",
     assets:"VOC 洞察库 · 风险案例库 · 提示词库",
     scenes:[
       {id:15, name:"VOC 客户之声分析",   do:"评价/投诉聚类成洞察",             freq:"每周", back:"satisfaction", backName:"项目运维调研", ex:"VOC 分析专家", sk:["VOC 聚类"], cn:["淘宝/天猫","抖音电商"]},
@@ -330,16 +330,16 @@ function aicEnsureStyle(){
   s.id = "aic-style";
   s.textContent =
       '.aic-page{max-width:1200px;margin:0 auto;}' +
-      '.aic-hero{background:linear-gradient(135deg,#0b9b96 0%,#3b82f6 55%,#8b5cf6 100%);border-radius:14px;padding:20px 24px;color:#fff;margin-bottom:12px;}' +
-      '.aic-hero h2{font-size:19px;margin-bottom:4px;}' +
-      '.aic-hero p{font-size:12.5px;opacity:.92;}' +
+      '.aic-hero{background:linear-gradient(135deg,rgba(11,155,150,.08) 0%,rgba(37,99,235,.08) 50%,rgba(83,74,183,.08) 100%);border:1px solid rgba(11,155,150,.15);border-radius:14px;padding:20px 24px;color:#1f2937;margin-bottom:12px;}' +
+      '.aic-hero h2{font-size:19px;margin-bottom:4px;color:#1f2937;}' +
+      '.aic-hero p{font-size:12.5px;color:#4b5563;}' +
       '.aic-tabs{display:flex;gap:6px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:6px;margin-bottom:16px;flex-wrap:wrap;}' +
       '.aic-tab{border:none;background:transparent;font-family:inherit;font-size:13.5px;color:#64748b;border-radius:9px;padding:7px 16px;cursor:pointer;font-weight:600;}' +
       '.aic-tab:hover{background:#f1f5f9;color:#1e293b;}' +
-      '.aic-tab.on{background:linear-gradient(135deg,#0b9b96,#3b82f6);color:#fff;}' +
+      '.aic-tab.on{background:#0b9b96;color:#fff;}' +
       '.aic-layer{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:8px;padding:2px 12px;margin-bottom:10px;}' +
-      '.aic-lt-face{background:linear-gradient(135deg,#8b5cf6,#a78bfa);}' +
-      '.aic-lt-line{background:linear-gradient(135deg,#3b82f6,#60a5fa);}' +
+      '.aic-lt-face{background:#534ab7;}' +
+      '.aic-lt-line{background:#0b9b96;}' +
       '.aic-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px;}' +
       '.aic-stat{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;}' +
       '.aic-stat b{font-size:24px;color:#1e293b;}' +
@@ -348,11 +348,11 @@ function aicEnsureStyle(){
       '.aic-fw-step{border:1px solid #e2e8f0;border-radius:10px;padding:6px 12px;background:#fbfdfe;}' +
       '.aic-fw-step b{font-size:13px;display:block;}' +
       '.aic-fw-step small{display:block;font-size:11px;color:#64748b;}' +
-      '.aic-fw-step.hl{border-color:#8b5cf6;background:rgba(139,92,246,.06);}' +
-      '.aic-fw-step.hl b{color:#8b5cf6;}' +
-      '.aic-fw-arrow{color:#8b5cf6;font-weight:700;font-size:15px;}' +
+      '.aic-fw-step.hl{border-color:#534ab7;background:rgba(83,74,183,.06);}' +
+      '.aic-fw-step.hl b{color:#534ab7;}' +
+      '.aic-fw-arrow{color:#534ab7;font-weight:700;font-size:15px;}' +
       '.aic-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}' +
-      '.aic-asset{background:#fff;border:1px solid #e2e8f0;border-left:3px solid #8b5cf6;border-radius:10px;padding:10px 14px;font-size:12.5px;}' +
+      '.aic-asset{background:#fff;border:1px solid #e2e8f0;border-left:3px solid #534ab7;border-radius:10px;padding:10px 14px;font-size:12.5px;}' +
       '.aic-asset b{display:block;font-size:13px;}' +
       '.aic-asset small{display:block;color:#64748b;margin-top:2px;font-size:11.5px;}' +
       '.aic-line{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px 18px;margin-bottom:14px;}' +
@@ -368,23 +368,23 @@ function aicEnsureStyle(){
       '.aic-do{font-size:12px;color:#64748b;flex:1;}' +
       '.aic-mount{display:flex;flex-wrap:wrap;gap:4px;}' +
       '.aic-mchip{font-size:11px;border:1px solid #e2e8f0;background:#fff;color:#475569;border-radius:6px;padding:1px 7px;cursor:pointer;}' +
-      '.aic-mchip:hover{border-color:#8b5cf6;color:#8b5cf6;}' +
+      '.aic-mchip:hover{border-color:#534ab7;color:#534ab7;}' +
       '.aic-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}' +
       '.aic-back{font-size:11.5px;color:#0b9b96;background:rgba(11,155,150,.08);border-radius:6px;padding:2px 8px;text-decoration:none;cursor:pointer;}' +
       '.aic-back:hover{background:rgba(11,155,150,.16);}' +
       '.aic-owner{font-size:11px;color:#94a3b8;}' +
       '.aic-status{display:inline-block;font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 10px;cursor:pointer;border:none;font-family:inherit;}' +
       '.aic-st0{background:#f1f5f9;color:#64748b;}' +
-      '.aic-st1{background:rgba(59,130,246,.12);color:#3b82f6;}' +
+      '.aic-st1{background:rgba(37,99,235,.12);color:#2563eb;}' +
       '.aic-st2{background:rgba(11,155,150,.12);color:#0b9b96;}' +
-      '.aic-st3{background:rgba(139,92,246,.12);color:#8b5cf6;}' +
+      '.aic-st3{background:rgba(83,74,183,.12);color:#534ab7;}' +
       '.aic-filterbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;}' +
       '.aic-ftag{border:1px solid #e2e8f0;background:#fff;color:#475569;font-family:inherit;font-size:12px;border-radius:99px;padding:3px 12px;cursor:pointer;}' +
-      '.aic-ftag:hover{border-color:#3b82f6;color:#3b82f6;}' +
-      '.aic-ftag.on{background:#3b82f6;border-color:#3b82f6;color:#fff;}' +
+      '.aic-ftag:hover{border-color:#2563eb;color:#2563eb;}' +
+      '.aic-ftag.on{background:#2563eb;border-color:#2563eb;color:#fff;}' +
       '.aic-sortbar{margin-left:auto;display:flex;gap:6px;}' +
       '.aic-sortbtn{border:1px solid #e2e8f0;background:#fff;color:#475569;font-family:inherit;font-size:12px;border-radius:99px;padding:3px 12px;cursor:pointer;}' +
-      '.aic-sortbtn.on{background:#8b5cf6;border-color:#8b5cf6;color:#fff;}' +
+      '.aic-sortbtn.on{background:#534ab7;border-color:#534ab7;color:#fff;}' +
       '.aic-xcard{background:#fbfdfe;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;position:relative;}' +
       '.aic-xcard b.xn{font-size:14.5px;color:#1e293b;padding-right:64px;}' +
       '.aic-xcard .xd{font-size:12.5px;color:#64748b;}' +
@@ -392,13 +392,13 @@ function aicEnsureStyle(){
       '.aic-xtag{font-size:11.5px;color:#64748b;background:#f1f5f9;border-radius:6px;padding:2px 8px;}' +
       '.aic-xmeta{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#94a3b8;flex-wrap:wrap;}' +
       '.aic-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle;}' +
-      '.aic-dot.on{background:#16a34a;}' +
-      '.aic-dot.ready{background:#3b82f6;}' +
+      '.aic-dot.on{background:#0f6e56;}' +
+      '.aic-dot.ready{background:#2563eb;}' +
       '.aic-dot.later{background:#94a3b8;}' +
-      '.aic-use{color:#8b5cf6;}' +
+      '.aic-use{color:#534ab7;}' +
       '.aic-act{position:absolute;top:10px;right:12px;opacity:0;transition:opacity .15s;border:none;font-family:inherit;font-weight:700;font-size:12px;border-radius:99px;padding:4px 14px;cursor:pointer;}' +
       '.aic-act.summon{background:#0b9b96;color:#fff;}' +
-      '.aic-act.install{background:#3b82f6;color:#fff;}' +
+      '.aic-act.install{background:#2563eb;color:#fff;}' +
       '.aic-act.done{background:#e2e8f0;color:#64748b;cursor:default;}' +
       '.aic-xcard:hover .aic-act{opacity:1;}' +
       '.aic-srows{display:flex;flex-direction:column;gap:6px;}' +
@@ -412,7 +412,7 @@ function aicEnsureStyle(){
       '.aic-cncard b.cn{font-size:14px;color:#1e293b;display:flex;align-items:center;gap:6px;padding-right:64px;}' +
       '.aic-cncard .cd{font-size:12px;color:#64748b;}' +
       '.aic-cncard:hover .aic-act{opacity:1;}' +
-      '.aic-act.connect{background:#16a34a;color:#fff;}' +
+      '.aic-act.connect{background:#0f6e56;color:#fff;}' +
       '.aic-lcard{background:#fff;border:1px solid #e2e8f0;border-radius:14px;margin-bottom:12px;overflow:hidden;}' +
       '.aic-lchead{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;border-left:4px solid;flex-wrap:wrap;}' +
       '.aic-lchead:hover{background:#fbfdfe;}' +
@@ -422,7 +422,7 @@ function aicEnsureStyle(){
       '.aic-pbar{width:170px;height:6px;background:#f1f5f9;border-radius:99px;overflow:hidden;}' +
       '.aic-pfill{display:block;height:100%;border-radius:99px;}' +
       '.aic-lcnum{font-size:11.5px;color:#64748b;}' +
-      '.aic-ltoggle{font-size:12px;color:#3b82f6;font-weight:600;flex-shrink:0;}' +
+      '.aic-ltoggle{font-size:12px;color:#2563eb;font-weight:600;flex-shrink:0;}' +
       '.aic-lcbody{padding:0 18px 14px 22px;}' +
       '.aic-hint{font-size:12px;color:#64748b;background:#fbfdfe;border:1px dashed #e2e8f0;border-radius:10px;padding:8px 14px;margin-top:4px;}' +
       '.aic-hint b{color:#1e293b;}' +
