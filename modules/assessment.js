@@ -42,7 +42,6 @@ function renderAssessment(){
       <button class="btn btn-sm btn-primary" onclick="showCompareModal()">🔄 自由对比</button>
     </div>
   </div>`;
-  html += `<div style="margin:12px 0 8px;color:#888;font-size:13px;">数据来源：组别基础信息 + 管理难度评估表（2026年7月）</div>`;
 
   // 筛选栏（使用系统统一的 filter-bar-v4 规范）
   html += `<div class="filter-bar-v4">`;

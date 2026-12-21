@@ -42,7 +42,6 @@ function renderNotifications(){
     <div class="module-header">
     <div>
       <div class="module-title">&#x1F514; 系统用户管理</div>
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">管理系统用户账号、角色权限、审批注册申请</div>
     </div>
     <div class="module-actions">
       <button class="btn btn-sm btn-primary" onclick="showAddUser()">&#xFF0B; 新增用户</button>

@@ -27,7 +27,6 @@ function renderCost(){
     <div>
 
       <div class="module-title">💰 成本与利润管理</div>
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">数据来源：系统数据管理（中台）项目档案 · 利润率低于5%自动预警</div>
 
     </div>
 

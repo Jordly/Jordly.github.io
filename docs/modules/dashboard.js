@@ -104,7 +104,6 @@ function renderDashboard(){
   <div class="module-header">
     <div>
       <div class="module-title">📊 长信客服项目智览中心</div>
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">${filterState.workplace==='all'?'全部职场':filterState.workplace+'职场'} · 共 ${all.length} 个项目</div>
     </div>
     <div class="module-actions">
       <button class="btn btn-sm" onclick="exportDashboard()">📥 导出报表</button>

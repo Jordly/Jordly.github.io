@@ -74,12 +74,6 @@ function renderSatisfaction(){
 
       <div class="module-title">💯 项目运维调研</div>
 
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">
-
-        客服端与项目端的沟通桥梁 · 反向促进成长 · ${isLeader ? '领导视角：可评定打分' : '团队视角：查看评定结果'}
-
-      </div>
-
     </div>
 
     <div class="module-actions">

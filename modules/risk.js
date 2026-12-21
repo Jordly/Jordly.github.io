@@ -21,7 +21,6 @@ function renderRisk(){
   ];
 
   const totalRisk = RISK_ALERTS.length;
-  html += `<div class="risk-summary">共监测 <b>${PROJECTS.length}</b> 个项目，当前识别 <b style="color:#ef4444;">${totalRisk}</b> 项风险 · 数据来源：项目档案 + 运营数据（实时聚合）</div>`;
 
   html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;align-items:start;">`;
   groups.forEach(g => {

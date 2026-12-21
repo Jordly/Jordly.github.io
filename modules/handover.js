@@ -10,8 +10,6 @@ function renderHandover(){
 
       <div class="module-title">🔄 项目承接规范</div>
 
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">解决人员变动导致的项目信息断层问题，所有交接留痕可查</div>
-
     </div>
 
     <div class="module-actions">

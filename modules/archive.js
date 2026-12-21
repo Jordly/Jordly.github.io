@@ -17,8 +17,6 @@ function renderArchive(){
 
       <div class="module-title">📋 项目基础档案</div>
 
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">记录项目静态基础信息，新人可快速了解项目全貌</div>
-
     </div>
 
     <div class="module-actions" style="flex-wrap:wrap;gap:6px;align-items:center;">

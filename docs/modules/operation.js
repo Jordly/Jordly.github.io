@@ -15,7 +15,6 @@ function renderOperation() {
   <div class="module-header">
     <div>
       <div class="module-title">📈 服务与进度追踪 · 健康度评估</div>
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">基于6大维度综合评估项目健康状况，支持逐层下钻查看详细指标</div>
     </div>
   </div>
   ${renderHealthOverviewCards(projects)}

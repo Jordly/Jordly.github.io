@@ -17,8 +17,6 @@ function renderTarget(){
 
       <div class="module-title">🎯 目标与权责管理</div>
 
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">定义项目目标与权责，避免推诿</div>
-
     </div>
 
     <div class="module-actions">

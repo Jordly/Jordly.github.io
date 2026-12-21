@@ -543,7 +543,6 @@ var _renderSystemData = function(){
     +'<div class="module-header">'
       +'<div>'
         +'<div class="module-title">🗄️ 系统数据管理</div>'
-        +'<div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">统一数据管理中心 · 共 '+_SD_GROUPS.reduce(function(s,g){return s+g.tables.length;},0)+' 个数据表</div>'
       +'</div>'
       +'<div style="display:flex;gap:8px;align-items:center;">'
         +'<button class="btn btn-xs" onclick="window._sdAllExpanded=true;_moduleCache[\'systemData\']=null;renderModule(\'systemData\')">展开全部</button>'
@@ -680,8 +679,7 @@ var _renderSystemData = function(){
 
   return ''
   +'<div class="module-header">'
-    +'<div><div class="module-title">🗄️ '+tableDef.label+'</div>'
-    +'<div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">'+tableDef.desc+'</div></div>'
+    +'<div><div class="module-title">🗄️ '+tableDef.label+'</div></div>'
     +'<div class="module-actions">'
       +'<button class="btn btn-sm" onclick="backSystemDataCatalog()">← 返回目录</button>'
       +(isLog?'':'<button class="btn btn-primary btn-sm" onclick="addSystemDataRow()">+ 新增</button>')
@@ -949,13 +947,11 @@ function exportBizTables(){
 '  <div class="module-header">\n'+
 '    <div>\n'+
 '      <div class="module-title">🗄️ 系统数据管理</div>\n'+
-'      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">管理导出文件名映射与系统配置</div>\n'+
 '    </div>\n'+
 '  </div>\n'+
 '\n'+
 '  <div style="margin-top:8px;">\n'+
-'    <div class="sysdata-title">方案2：导出文件名优化（小改）</div>\n'+
-'    <div class="sysdata-subtitle">文件名映射：</div>\n'+
+'    <div class="sysdata-title">导出文件名映射</div>\n'+
 '\n'+
 '    <div class="sysdata-table-wrap">\n'+
 '      <table class="sysdata-table">\n'+

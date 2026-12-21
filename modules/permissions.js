@@ -68,7 +68,6 @@ function renderPermissions(){
 '  <div class="module-header">\n'+
 '    <div>\n'+
 '      <div class="module-title">⚙️ 系统权限管理</div>\n'+
-'      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">为'+ROLES.length+'个角色配置各功能模块的访问权限与操作范围</div>\n'+
 '      <div style="margin-top:8px;padding:6px 10px;background:linear-gradient(135deg,#eff6ff,#ecfdf5);border-radius:6px;font-size:12px;color:#2563eb;display:inline-block;">'+
 '        👤 您当前的登录角色：<b>'+currentRole+'</b> &nbsp;|&nbsp; 点击左侧角色查看/编辑其权限，勾选操作框后自动保存'+
 '      </div>\n'+
