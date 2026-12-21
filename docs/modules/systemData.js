@@ -1,7 +1,7 @@
-// modules/systemData.js — 系统数据管理模块
-/* ═══════════════════ 系统数据管理 ═══════════════════ */
-function renderSystemData(){try{return _renderSystemData();}catch(e){console.error('systemData 渲染异常:',e);if(typeof addRuntimeLog==='function'){addRuntimeLog('error','systemData 渲染失败',String(e&&e.message||e));}return '<div style="padding:40px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;margin:20px;"><h3 style="color:#dc2626;margin-bottom:8px;">⚠️ 系统数据管理加载失败</h3><p style="color:#7f1d1d;font-size:13px;margin-bottom:8px;">'+escHtml(String(e&&e.message||e))+'</p><p style="color:#7f1d1d;font-size:12px;">请使用右上角"备份"功能导出数据后，刷新页面重试。</p></div>';} }
-// ===== 系统数据管理 - 全局变量 =====
+// modules/systemData.js — 数据管理中台模块
+/* ═══════════════════ 数据管理中台 ═══════════════════ */
+function renderSystemData(){try{return _renderSystemData();}catch(e){console.error('systemData 渲染异常:',e);if(typeof addRuntimeLog==='function'){addRuntimeLog('error','systemData 渲染失败',String(e&&e.message||e));}return '<div style="padding:40px;background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;margin:20px;"><h3 style="color:#dc2626;margin-bottom:8px;">⚠️ 数据管理中台加载失败</h3><p style="color:#7f1d1d;font-size:13px;margin-bottom:8px;">'+escHtml(String(e&&e.message||e))+'</p><p style="color:#7f1d1d;font-size:12px;">请使用右上角"备份"功能导出数据后，刷新页面重试。</p></div>';} }
+// ===== 数据管理中台 - 全局变量 =====
 var _systemDataView = 'catalog';
 var _systemDataTab = 'projects';
 var _systemDataPage = 1;
@@ -11,8 +11,8 @@ var _systemDataSortDir = 'asc';
 var _systemDataSearchKeyword = '';
 var _systemDataCatalogSearch = '';
 
-// ===== 系统数据管理 - 数据表定义 =====
-// ===== 难度评估数据（运行时由系统数据管理统一维护，不再硬编码写死） =====
+// ===== 数据管理中台 - 数据表定义 =====
+// ===== 难度评估数据（运行时由数据管理中台统一维护，不再硬编码写死） =====
 var ASSESSMENTS = [];
 function loadAssessments(){
   var arr = null;
@@ -115,7 +115,7 @@ var SYSTEM_DATA_TABLES = {
   },
   issues: {
     label: '\u{1F9F0} 协同事项表',
-    desc: '问题与课题的统一登记、跟踪、闭环记录，包含问题(整改/客诉等)和课题(流程优化/调研诊断/销售提升/服务升级等)。问题与课题协作页面依赖此表。',
+    desc: '问题与课题的统一登记、跟踪、闭环记录，包含问题(整改/客诉等)和课题(流程优化/调研诊断/销售提升/服务升级等)。问题处理与改善页面依赖此表。',
     data: ISSUES,
     fields: [
       {key:'id', label:'编号', type:'text', required:true},
@@ -155,7 +155,7 @@ var SYSTEM_DATA_TABLES = {
   },
   handovers: {
     label: '\u{23F3} 交接记录表',
-    desc: '项目PM交接的历史记录，包含交接人、日期、完成状态等。项目承接规范页面依赖此表。',
+    desc: '项目PM交接的历史记录，包含交接人、日期、完成状态等。项目交接管理页面依赖此表。',
     data: typeof HANDOVERS !== 'undefined' ? HANDOVERS : [],
     fields: [
       {key:'id', label:'ID', type:'text', required:true},
@@ -175,7 +175,7 @@ var SYSTEM_DATA_TABLES = {
   },
   kpi: {
     label: '\u{1F4CA} KPI数据表',
-    desc: '项目月度KPI数据，包含销售额、成本、费效比、目标达成率等。首页看板、项目承接规范、个人设置等页面依赖此表。',
+    desc: '项目月度KPI数据，包含销售额、成本、费效比、目标达成率等。首页看板、项目交接管理、个人设置等页面依赖此表。',
     data: typeof KPI_HISTORY !== 'undefined' ? KPI_HISTORY : [],
     fields: [
       {key:'date', label:'日期', type:'text', required:true},
@@ -240,7 +240,7 @@ var SYSTEM_DATA_TABLES = {
   },
   assessments: {
     label: '\u{1F4CA} 难度评估表',
-    desc: '项目难度与人员能力评估数据，包含定量得分、定性得分、管理等级、匹配度等。项目难度评估页面依赖此表。在系统数据管理中可新增、编辑、删除、导入、导出评估记录，所有修改会实时同步到评估页面。',
+    desc: '项目难度与人员能力评估数据，包含定量得分、定性得分、管理等级、匹配度等。项目适配度评估页面依赖此表。在数据管理中台中可新增、编辑、删除、导入、导出评估记录，所有修改会实时同步到评估页面。',
     data: ASSESSMENTS,
     fields: [
       {key:'month', label:'评估周期', type:'text'},
@@ -267,8 +267,8 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   satisfaction: {
-    label: '📋 运维调研表',
-    desc: '项目运维调研与满意度评估数据，包含项目方感受（综合/业务/专业/执行/汇报/风控/沟通）与上级评定。项目运维调研页面依赖此表。在系统数据管理中可新增、编辑、删除、导入、导出，所有修改实时同步到运维调研页面。',
+    label: '📋 服务评定表',
+    desc: '项目服务评定与满意度评估数据，包含项目方感受（综合/业务/专业/执行/汇报/风控/沟通）与上级评定。项目服务评定页面依赖此表。在数据管理中台中可新增、编辑、删除、导入、导出，所有修改实时同步到服务评定页面。',
     data: SATISFACTION_DATA,
     fields: [
       {key:'id', label:'ID', type:'number'},
@@ -327,7 +327,7 @@ var SYSTEM_DATA_TABLES = {
   },
   staff_config: {
     label: '\u{1F465} 客服配置表',
-    desc: '客服人员岗位配置数据，包含角色、人数、占比、工作地点等。项目承接规范、个人设置等页面依赖此表。',
+    desc: '客服人员岗位配置数据，包含角色、人数、占比、工作地点等。项目交接管理、个人设置等页面依赖此表。',
     data: typeof STAFF_CONFIG !== 'undefined' ? STAFF_CONFIG : [],
     fields: [
       {key:'id', label:'配置ID', type:'text', required:true},
@@ -341,7 +341,7 @@ var SYSTEM_DATA_TABLES = {
   },
   workload_data: {
     label: '\u{1F4CA} 工作量数据表',
-    desc: '客服工作量统计数据，包含工单类型、数量、占比等。项目承接规范、个人设置等页面依赖此表。',
+    desc: '客服工作量统计数据，包含工单类型、数量、占比等。项目交接管理、个人设置等页面依赖此表。',
     data: typeof WORKLOAD_DATA !== 'undefined' ? WORKLOAD_DATA : [],
     fields: [
       {key:'id', label:'数据ID', type:'text', required:true},
@@ -425,7 +425,7 @@ var _SD_RELATED_PAGES = {
   risk: [{label:'⚠️ 风险预警池',mod:'risk'}],
   issues: [{label:'🧰 问题与课题',mod:'issue'}],
   knowledge: [{label:'📚 知识能量池',mod:'knowledge'}],
-  handovers: [{label:'⏳ 项目承接规范',mod:'handover'}],
+  handovers: [{label:'⏳ 项目交接管理',mod:'handover'}],
   kpi: [{label:'📈 目标与权责',mod:'target'},{label:'💰 成本管理',mod:'cost'}],
   goals: [{label:'🎯 目标与权责',mod:'target'}],
   agent_performance: [{label:'📊 客服绩效看板',mod:'performance'}],
@@ -436,11 +436,11 @@ var _SD_RELATED_PAGES = {
   personnel: [{label:'📊 客服绩效看板',mod:'performance'},{label:'📈 运营数据',mod:'operation'}],
   sysconfig: [{label:'👥 系统用户管理',mod:'notifications'},{label:'🔐 系统权限管理',mod:'permissions'}],
   changelog: [],
-  assessments: [{label:'📋 项目难度评估',mod:'assessment'}],
-  satisfaction: [{label:'📋 项目运维调研',mod:'satisfaction'}]
+  assessments: [{label:'📋 项目适配度评估',mod:'assessment'}],
+  satisfaction: [{label:'📋 项目服务评定',mod:'satisfaction'}]
 };
 
-// ===== 跳转到系统数据管理对应表 =====
+// ===== 跳转到数据管理中台对应表 =====
 function goToSystemDataTable(key) {
   _systemDataView = 'detail';
   _systemDataTab = key;
@@ -542,7 +542,7 @@ var _renderSystemData = function(){
     return ''
     +'<div class="module-header">'
       +'<div>'
-        +'<div class="module-title">🗄️ 系统数据管理</div>'
+        +'<div class="module-title">🗄️ 数据管理中台</div>'
       +'</div>'
       +'<div style="display:flex;gap:8px;align-items:center;">'
         +'<button class="btn btn-xs" onclick="window._sdAllExpanded=true;_moduleCache[\'systemData\']=null;renderModule(\'systemData\')">展开全部</button>'
@@ -946,7 +946,7 @@ function exportBizTables(){
 '<div class="sysdata-page">\n'+
 '  <div class="module-header">\n'+
 '    <div>\n'+
-'      <div class="module-title">🗄️ 系统数据管理</div>\n'+
+'      <div class="module-title">🗄️ 数据管理中台</div>\n'+
 '    </div>\n'+
 '  </div>\n'+
 '\n'+

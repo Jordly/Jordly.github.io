@@ -74,7 +74,7 @@ function _renderPerfTab() {
   html += '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;margin-top:4px;">';
   html += '<span style="display:inline-block;width:4px;height:14px;background:#3B82F6;border-radius:2px;"></span>';
   html += '<span style="font-size:12px;font-weight:600;color:#0f172a;">参数配置区</span>';
-  html += '<span style="font-size:10px;font-weight:400;color:#64748b;margin-left:4px;">修改后自动生效，数据同步至系统数据管理</span>';
+  html += '<span style="font-size:10px;font-weight:400;color:#64748b;margin-left:4px;">修改后自动生效，数据同步至数据管理中台</span>';
   html += '</div>';
 
   // L3b: 配置区域（左1: 负荷比+瓜分比例，右2: KPI自定义）
@@ -200,7 +200,7 @@ function _renderPerfTab() {
   // L5: 计算说明条
   html += '<div style="padding:6px 10px;font-size:10px;color:var(--color-text-tertiary);background:var(--color-background-secondary);border-radius:0 0 var(--border-radius-md) var(--border-radius-md);border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;">';
   html += '<span>组总池=组基数×负荷比 → 瓜分=按占比分配 → 绩效工资=瓜分×系数+奖-罚</span>';
-  html += '<span style="cursor:pointer;color:#3B82F6;" onclick="renderModule(\'systemData\');goSystemDataDetail(\'agent_performance\');">在系统数据管理中查看原始表 →</span>';
+  html += '<span style="cursor:pointer;color:#3B82F6;" onclick="renderModule(\'systemData\');goSystemDataDetail(\'agent_performance\');">在数据管理中台中查看原始表 →</span>';
   html += '</div>';
 
   return html;
@@ -397,7 +397,7 @@ function _renderSalaryTab() {
   html += '</tbody></table></div>';
   html += '<div style="padding:6px 10px;font-size:10px;color:var(--color-text-tertiary);background:var(--color-background-secondary);border-radius:0 0 var(--border-radius-md) var(--border-radius-md);border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;">';
   html += '<span>应发=基本+绩效+补贴+奖罚-迟到扣款 · 到手=应发-社保-个税</span>';
-  html += '<span style="cursor:pointer;color:#3B82F6;" onclick="renderModule(\'systemData\');">在系统数据管理中查看原始表 →</span>';
+  html += '<span style="cursor:pointer;color:#3B82F6;" onclick="renderModule(\'systemData\');">在数据管理中台中查看原始表 →</span>';
   html += '</div>';
 
   return html;

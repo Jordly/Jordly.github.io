@@ -8,7 +8,7 @@ function renderHandover(){
 
     <div>
 
-      <div class="module-title">🔄 项目承接规范</div>
+      <div class="module-title">🔄 项目交接管理</div>
 
     </div>
 
@@ -1091,7 +1091,7 @@ function doNewHandover(){
 
   renderModule("handover");
 
-  alert("交接已完成！\n原负责人："+from+"\n接收人："+to+"\n系统已自动更新项目负责人、未关闭问题指派并归档留痕，可在「项目基础档案」「风险预警池」弹窗及「系统数据管理」中查看。");
+  alert("交接已完成！\n原负责人："+from+"\n接收人："+to+"\n系统已自动更新项目负责人、未关闭问题指派并归档留痕，可在「项目基础档案」「风险预警池」弹窗及「数据管理中台」中查看。");
 
 }
 

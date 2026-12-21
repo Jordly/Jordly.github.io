@@ -37,22 +37,22 @@ var AIC_LINES = [
     assets:"报表模板 · 带教课程包 · 预案模板",
     scenes:[
       {id:7,  name:"日报 / 周报 / 月报生成", do:"AI 汇总数据成稿",                 freq:"每日", back:"dashboard",   backName:"项目总览看板", ex:"日报周报专家", sk:["日报生成"], cn:["腾讯文档"]},
-      {id:8,  name:"会议纪要与待办跟踪",     do:"录音转纪要、自动提待办并催办",   freq:"按会", back:"issue",       backName:"问题与课题协作", ex:"日报周报专家", sk:["待办跟踪催办"], cn:["钉钉"]},
+      {id:8,  name:"会议纪要与待办跟踪",     do:"录音转纪要、自动提待办并催办",   freq:"按会", back:"issue",       backName:"问题处理与改善", ex:"日报周报专家", sk:["待办跟踪催办"], cn:["钉钉"]},
       {id:9,  name:"绩效解读与一人一策",     do:"AI 解读绩效差距、生成辅导建议",  freq:"每月", back:"performance", backName:"客服绩效看板", ex:"绩效解读专家", sk:["绩效归因"], cn:[]},
       {id:10, name:"新人带教与培训考核",     do:"AI 出题、陪练、带教进度跟踪",     freq:"持续", back:"roster",      backName:"人才盘点花名册", ex:"培训带教专家", sk:["SOP 沉淀"], cn:[]},
       {id:11, name:"员工情绪与流失预警",     do:"从沟通/数据捕捉状态信号，提前关怀", freq:"每周", back:"roster",      backName:"人才盘点花名册", ex:"绩效解读专家", sk:["绩效归因"], cn:[]},
       {id:12, name:"招聘面试辅助",           do:"JD 撰写、面试题生成、评估摘要",   freq:"按需", back:"roster",      backName:"人才盘点花名册", ex:"招聘面试专家", sk:[], cn:["钉钉"]},
-      {id:13, name:"大促预案起草与演练",     do:"AI 按历史数据起草预案、模拟问答", freq:"按季", back:"eventPlan",   backName:"特殊活动预案管理", ex:"大促预案专家", sk:["预案起草"], cn:["淘宝/天猫"]},
+      {id:13, name:"大促预案起草与演练",     do:"AI 按历史数据起草预案、模拟问答", freq:"按季", back:"eventPlan",   backName:"特殊活动预案", ex:"大促预案专家", sk:["预案起草"], cn:["淘宝/天猫"]},
       {id:14, name:"目标拆解与进度提醒",     do:"AI 把大目标拆到人/到周并跟踪",    freq:"每周", back:"target",      backName:"目标与权责管理", ex:"日报周报专家", sk:["待办跟踪催办"], cn:["钉钉"]}
     ]},
   { id:"ops", name:"运营线", color:"#534ab7", goal:"把经验变成可复用的资产",
     assets:"VOC 洞察库 · 风险案例库 · 提示词库",
     scenes:[
-      {id:15, name:"VOC 客户之声分析",   do:"评价/投诉聚类成洞察",             freq:"每周", back:"satisfaction", backName:"项目运维调研", ex:"VOC 分析专家", sk:["VOC 聚类"], cn:["淘宝/天猫","抖音电商"]},
+      {id:15, name:"VOC 客户之声分析",   do:"评价/投诉聚类成洞察",             freq:"每周", back:"satisfaction", backName:"项目服务评定", ex:"VOC 分析专家", sk:["VOC 聚类"], cn:["淘宝/天猫","抖音电商"]},
       {id:16, name:"知识资产自动沉淀",   do:"话术/SOP 自动归档、去重、过期提醒", freq:"持续", back:"knowledge",   backName:"核心知识能量池", ex:"SOP 文档专家", sk:["SOP 沉淀","知识去重"], cn:[]},
       {id:17, name:"项目风险预测解读",   do:"AI 预判项目风险并给处置建议",     freq:"每周", back:"risk",        backName:"项目风险预警池", ex:"", sk:["SOP 沉淀"], cn:[]},
       {id:18, name:"成本异常分析",       do:"AI 定位成本波动根因",             freq:"每月", back:"cost",        backName:"成本与利润管理", ex:"成本归因专家", sk:["成本归因"], cn:["淘宝/天猫"]},
-      {id:19, name:"项目难度评估辅助",   do:"AI 依据档案生成评估初稿",         freq:"按需", back:"assessment",  backName:"项目难度评估", ex:"", sk:["经验萃取"], cn:[]},
+      {id:19, name:"项目适配度评估辅助",   do:"AI 依据档案生成评估初稿",         freq:"按需", back:"assessment",  backName:"项目适配度评估", ex:"", sk:["经验萃取"], cn:[]},
       {id:20, name:"跨项目经验萃取",     do:"AI 提炼可复制打法，跨项目推广",   freq:"每月", back:"knowledge",   backName:"核心知识能量池", ex:"跨项目经验萃取专家", sk:["经验萃取"], cn:[]},
       {id:21, name:"向上汇报材料生成",   do:"按老板视角自动生成汇报摘要",      freq:"每周", back:"dashboard",   backName:"项目总览看板", ex:"日报周报专家", sk:["向上汇报撰写"], cn:["腾讯文档"]},
       {id:22, name:"AI 资产运维",        do:"提示词库、AI 工具账号、使用规范的维护", freq:"持续", back:"knowledge", backName:"核心知识能量池", ex:"提示词工程专家", sk:["知识去重"], cn:[]}

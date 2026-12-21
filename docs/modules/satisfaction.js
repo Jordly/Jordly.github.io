@@ -72,7 +72,7 @@ function renderSatisfaction(){
 
     <div>
 
-      <div class="module-title">💯 项目运维调研</div>
+      <div class="module-title">💯 项目服务评定</div>
 
     </div>
 
@@ -831,7 +831,7 @@ function exportSatisfaction(){
       s.status
     ];
   });
-  showExportDialog(headers, rows, `项目运维调研_${new Date().toISOString().slice(0,10)}`, '项目运维调研');
+  showExportDialog(headers, rows, `项目服务评定_${new Date().toISOString().slice(0,10)}`, '项目服务评定');
 }
 
 

@@ -1731,7 +1731,7 @@ function isSuperAdmin() {
   return currentUser && currentUser.role === "超级管理员";
 }
 
-// ===== 项目运维调研数据 =====
+// ===== 项目服务评定数据 =====
 
 // 对外：项目方只填写感受描述，不显示分值
 
@@ -1911,7 +1911,7 @@ const SATISFACTION_DATA = [
 
 ];
 
-// 把嵌套结构拍平成顶层字段（供系统数据管理统一增删改查）
+// 把嵌套结构拍平成顶层字段（供数据管理中台统一增删改查）
 function flattenSat(r){
   var pf = r.projectFeedback || {};
   var rep = pf.reporting || {};
@@ -2490,11 +2490,11 @@ const MODULE_GROUPS = {
 
 const MODULE_NAMES = {
   dashboard:"项目总览看板", archive:"项目基础档案", target:"目标与权责管理", cost:"成本与利润管理",
-  operation:"服务与进度追踪", eventPlan:"特殊活动预案管理",
-  issue:"问题与课题协作", risk:"项目风险预警池", assessment:"项目难度评估",
-  satisfaction:"项目运维调研", performance:"客服绩效看板", handover:"项目承接规范",
+  operation:"服务与进度追踪", eventPlan:"特殊活动预案",
+  issue:"问题处理与改善", risk:"项目风险预警池", assessment:"项目适配度评估",
+  satisfaction:"项目服务评定", performance:"客服绩效看板", handover:"项目交接管理",
   roster:"人才盘点花名册", knowledge:"核心知识能量池", aiCollab:"人机协同驾驶舱",
-  systemData:"系统数据管理", permissions:"系统权限管理", notifications:"系统用户管理", profile:"个人基础设置"
+  systemData:"数据管理中台", permissions:"系统权限管理", notifications:"系统用户管理", profile:"个人基础设置"
 };
 
 const MODULE_ACTIONS = {
@@ -3035,7 +3035,7 @@ function renderModule(module){
     bindEvents();
     // 确保右上角用户头像始终显示（防止被其他代码清空）
     updateUserDisplay();
-    // 系统数据管理页面：显示备份提醒
+    // 数据管理中台页面：显示备份提醒
     if (module === 'systemData') {
       setTimeout(function() {
         var warning = getBackupWarning();
@@ -4042,7 +4042,7 @@ function openSatisfactionDetail(){
       <tbody>${satRows || '<tr><td colspan="5" style="padding:20px;text-align:center;color:#94a3b8;">暂无数据</td></tr>'}</tbody>
     </table>
     <div style="margin-top:14px;text-align:center;">
-      <button class="btn btn-sm btn-primary" onclick="this.closest('.sd-prompt-overlay').querySelector('.sd-prompt-close').click();renderModule('satisfaction');" style="padding:8px 24px;">💯 前往「项目运维调研」查看更多</button>
+      <button class="btn btn-sm btn-primary" onclick="this.closest('.sd-prompt-overlay').querySelector('.sd-prompt-close').click();renderModule('satisfaction');" style="padding:8px 24px;">💯 前往「项目服务评定」查看更多</button>
     </div>`
   , 750);
 }
@@ -4235,7 +4235,7 @@ function openStaffConfigDetail(){
       <tbody>${staffRows || '<tr><td colspan="6" style="padding:20px;text-align:center;color:#94a3b8;">暂无数据</td></tr>'}</tbody>
     </table>
     <div style="margin-top:14px;text-align:center;">
-      <button class="btn btn-sm btn-primary" onclick="this.closest('.sd-prompt-overlay').querySelector('.sd-prompt-close').click();renderModule('systemData');" style="padding:8px 24px;">📂 前往「系统数据管理」查看更多</button>
+      <button class="btn btn-sm btn-primary" onclick="this.closest('.sd-prompt-overlay').querySelector('.sd-prompt-close').click();renderModule('systemData');" style="padding:8px 24px;">📂 前往「数据管理中台」查看更多</button>
     </div>`
   , 780);
 }

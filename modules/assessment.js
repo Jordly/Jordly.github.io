@@ -1,5 +1,5 @@
-// modules/assessment.js — 项目难度评估模块
-/* ═══════════════════ 项目难度评估 ═══════════════════ */
+// modules/assessment.js — 项目适配度评估模块
+/* ═══════════════════ 项目适配度评估 ═══════════════════ */
 function renderAssessment(){
   // 数据准备 —— 先从DOM读取（若DOM尚未销毁），否则用缓存
   var _deptEl = document.getElementById('asmt-dept-filter');
@@ -35,7 +35,7 @@ function renderAssessment(){
   const compatBand = getCompatibilityBand(avgCompat);
 
   // ===== 开始渲染 =====
-  let html = `<div class="page-header"><h2>📊 项目难度评估</h2>
+  let html = `<div class="page-header"><h2>📊 项目适配度评估</h2>
     <div class="page-actions" style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn btn-sm" onclick="importAssessment()">📥 导入</button>
       <button class="btn btn-sm" onclick="exportAssessment()">📤 导出</button>
@@ -271,7 +271,7 @@ function showManagerDetail(mgrName){
     body += `<tr><td>${escHtml(a.group||'')}</td><td>${sc.toFixed(1)}</td><td style="color:${b.color};font-weight:600;">${c}%</td><td style="background:${b.bg};color:${b.color};padding:2px 8px;border-radius:4px;font-size:12px;">${b.label}</td></tr>`;
   });
   body += `</tbody></table>`;
-  body += `<hr><div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn btn-sm btn-primary" onclick="var o=document.querySelector('.sd-prompt-overlay');if(o)o.remove();goToSystemDataTable('assessments');">✏️ 去系统数据管理编辑</button></div>`;
+  body += `<hr><div style="display:flex;gap:8px;justify-content:flex-end;"><button class="btn btn-sm btn-primary" onclick="var o=document.querySelector('.sd-prompt-overlay');if(o)o.remove();goToSystemDataTable('assessments');">✏️ 去数据管理中台编辑</button></div>`;
   body += `</div>`;
   showDetailModal(escHtml(mgrName) + ' - 管理能力详情', body);
 }
@@ -416,7 +416,7 @@ function showGroupDetail(groupName){
   body += `<p><b>管理基准分：</b>${bench}｜<b>适配度：</b><span style="color:${band.color};font-weight:700;">${compat}%</span> <span style="background:${band.bg};color:${band.color};padding:2px 8px;border-radius:4px;font-size:12px;">${band.label}</span></p>`;
   body += `<p><b>定性分项（每项0-3分）：</b>业务复杂度${a.qual1||0}｜跨平台${a.qual2||0}｜品牌授权${a.qual3||0}｜流动性${a.qual4||0}｜培训需求${a.qual5||0}｜系统复杂度${a.qual6||0}｜客诉难度${a.qual7||0}｜突发事件${a.qual8||0}</p>`;
   body += `<hr><div style="display:flex;gap:8px;justify-content:flex-end;">`;
-  body += `  <button class="btn btn-sm btn-primary" onclick="var o=document.querySelector('.sd-prompt-overlay');if(o)o.remove();goToSystemDataTable('assessments');">✏️ 去系统数据管理编辑</button>`;
+  body += `  <button class="btn btn-sm btn-primary" onclick="var o=document.querySelector('.sd-prompt-overlay');if(o)o.remove();goToSystemDataTable('assessments');">✏️ 去数据管理中台编辑</button>`;
   body += `  <button class="btn btn-sm" style="color:#f5222d;border-color:#f5222d;" onclick="if(confirm('确定删除「${String(a.group).replace(/'/g,"\\'")}」的评估记录？')){ var i=ASSESSMENTS.findIndex(x=>x.group==='${String(a.group).replace(/'/g,"\\'")}'); if(i>=0){ASSESSMENTS.splice(i,1);} _saveSystemData('assessments'); var o=document.querySelector('.sd-prompt-overlay');if(o)o.remove(); renderModule('assessment'); }">🗑️ 删除</button>`;
   body += `</div></div>`;
   showDetailModal(escHtml(groupName) + ' - 难度评估详情', body);
@@ -432,7 +432,7 @@ function exportAssessment(){
       a.totalScore||0, a.quantScore||0, a.qualScore||0,
       a.qual1||0, a.qual2||0, a.qual3||0, a.qual4||0, a.qual5||0, a.qual6||0, a.qual7||0, a.qual8||0
     ]);
-    showExportDialog(headers, rows, `项目难度评估_${new Date().toISOString().slice(0,10)}`, '项目难度评估');
+    showExportDialog(headers, rows, `项目适配度评估_${new Date().toISOString().slice(0,10)}`, '项目适配度评估');
   } catch(e) {
     alert('导出失败：' + e.message);
   }

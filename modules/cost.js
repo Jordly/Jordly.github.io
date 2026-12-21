@@ -93,12 +93,12 @@ function editCostRecord(pid){
   var all = PROJECTS;
   var selHtml = pid ? '' : '<div style="margin-bottom:14px;"><label style="display:block;font-size:13px;color:#334155;margin-bottom:6px;font-weight:500;">选择项目</label><select id="cc-project" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;">' + all.map(function(p){return '<option value="'+p.id+'" '+(pid===p.id?'selected':'')+'>'+(p.name||p.id)+'</option>';}).join('') + '</select></div>';
   var target = pid ? all.find(function(p){return p.id===pid;}) : all[0];
-  if(!target){ showConfirmModal('暂无项目数据，请先在系统数据管理录入项目。','提示',function(){}); return; }
+  if(!target){ showConfirmModal('暂无项目数据，请先在数据管理中台录入项目。','提示',function(){}); return; }
   var body = selHtml
     + '<div style="margin-bottom:12px;"><label style="display:block;font-size:13px;color:#334155;margin-bottom:6px;font-weight:500;">营收（万）</label><input type="number" id="cc-revenue" value="'+((target.revenue||0)/10000).toFixed(1)+'" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;"></div>'
     + '<div style="margin-bottom:12px;"><label style="display:block;font-size:13px;color:#334155;margin-bottom:6px;font-weight:500;">成本预算（万）</label><input type="number" id="cc-cost" value="'+((target.costBudget||0)/10000).toFixed(1)+'" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;"></div>'
     + '<div style="margin-bottom:12px;"><label style="display:block;font-size:13px;color:#334155;margin-bottom:6px;font-weight:500;">利润率（%）</label><input type="number" id="cc-profit" value="'+(target.profitRate!=null?target.profitRate:'')+'" style="width:100%;padding:9px 12px;border:1.5px solid #e2e8f0;border-radius:8px;font-size:14px;outline:none;box-sizing:border-box;"></div>'
-    + '<div style="font-size:12px;color:#94a3b8;background:#f8fafc;padding:8px 12px;border-radius:8px;">修改将同步至「系统数据管理 · 项目数据表」，并自动备份到云端。</div>';
+    + '<div style="font-size:12px;color:#94a3b8;background:#f8fafc;padding:8px 12px;border-radius:8px;">修改将同步至「数据管理中台 · 项目数据表」，并自动备份到云端。</div>';
   showCustomModal('编辑成本与利润数据', body, function(){
     var pid2 = pid || document.getElementById('cc-project').value;
     var p = all.find(function(x){return x.id===pid2;});
