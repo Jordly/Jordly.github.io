@@ -114,11 +114,6 @@
         <span class="nav-icon">💰</span>
         <span class="nav-text">成本与利润管理</span>
       </a>
-      <!-- 2026-11-25：特殊活动预案模块入口；2026-11-25 重构为登记+审批流程并改名 -->
-      <a href="#" class="nav-item" data-module="eventPlan">
-        <span class="nav-icon">✨</span>
-        <span class="nav-text">特殊活动预案管理</span>
-      </a>
     </div>
     <!-- 分组二：质量与风控 -->
     <div class="nav-section" data-section="quality">
@@ -129,19 +124,19 @@
       </div>
       <a href="#" class="nav-item" data-module="issue">
         <span class="nav-icon">🐛</span>
-        <span class="nav-text">问题与课题协作</span>
+        <span class="nav-text">问题处理与改善</span>
       </a>
       <a href="#" class="nav-item" data-module="risk">
         <span class="nav-icon">⚠️</span>
         <span class="nav-text">项目风险预警池</span>
       </a>
+      <a href="#" class="nav-item" data-module="eventPlan">
+        <span class="nav-icon">✨</span>
+        <span class="nav-text">特殊活动预案</span>
+      </a>
       <a href="#" class="nav-item" data-module="assessment">
         <span class="nav-icon">📐</span>
-        <span class="nav-text">项目难度评估</span>
-      </a>
-      <a href="#" class="nav-item" data-module="satisfaction">
-        <span class="nav-icon">💯</span>
-        <span class="nav-text">项目运维调研</span>
+        <span class="nav-text">项目适配度评估</span>
       </a>
     </div>
     <!-- 分组三：团队与绩效 -->
@@ -151,17 +146,17 @@
         <span class="section-text">团队与绩效</span>
         <span class="section-arrow">▶</span>
       </div>
-      <a href="#" class="nav-item" data-module="aiCollab">
-        <span class="nav-icon">🤖</span>
-        <span class="nav-text">人机协同驾驶舱</span>
-      </a>
       <a href="#" class="nav-item" data-module="performance">
         <span class="nav-icon">📈</span>
         <span class="nav-text">客服绩效看板</span>
       </a>
+      <a href="#" class="nav-item" data-module="satisfaction">
+        <span class="nav-icon">💯</span>
+        <span class="nav-text">项目服务评定</span>
+      </a>
       <a href="#" class="nav-item" data-module="handover">
         <span class="nav-icon">🔄</span>
-        <span class="nav-text">项目承接规范</span>
+        <span class="nav-text">项目交接管理</span>
       </a>
       <a href="#" class="nav-item" data-module="roster">
         <span class="nav-icon">👤</span>
@@ -172,17 +167,29 @@
         <span class="nav-text">核心知识能量池</span>
       </a>
     </div>
-    <!-- 分组四：系统设置 -->
+    <!-- 分组四：数智协同中心（2026-12-21 导航体系化调整新增：AI 协同 + 数据管理） -->
+    <div class="nav-section" data-section="ai-data">
+      <div class="nav-section-title" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="false">
+        <span class="section-icon">🧠</span>
+        <span class="section-text">数智协同中心</span>
+        <span class="section-arrow">▶</span>
+      </div>
+      <a href="#" class="nav-item" data-module="aiCollab">
+        <span class="nav-icon">🤖</span>
+        <span class="nav-text">人机协同驾驶舱</span>
+      </a>
+      <a href="#" class="nav-item" data-module="systemData">
+        <span class="nav-icon">🗄️</span>
+        <span class="nav-text">系统数据管理</span>
+      </a>
+    </div>
+    <!-- 分组五：系统设置 -->
     <div class="nav-section" data-section="system">
       <div class="nav-section-title" onclick="toggleSection(this)" role="button" tabindex="0" aria-expanded="false">
         <span class="section-icon">⚙️</span>
         <span class="section-text">系统设置</span>
         <span class="section-arrow">▶</span>
       </div>
-      <a href="#" class="nav-item" data-module="systemData">
-        <span class="nav-icon">🗄️</span>
-        <span class="nav-text">系统数据管理</span>
-      </a>
       <a href="#" class="nav-item" data-module="permissions">
         <span class="nav-icon">🔐</span>
         <span class="nav-text">系统权限管理</span>
