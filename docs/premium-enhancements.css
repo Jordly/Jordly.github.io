@@ -3803,45 +3803,24 @@
   font-weight: 500;
   margin: 0;
 }
-.issue-stat-pending {
-  background: #FCEBEB;
-  border-color: #F7C1C1;
-}
-.issue-stat-pending .issue-stat-label {
-  color: #791F1F;
-}
-.issue-stat-pending .issue-stat-count {
-  color: #A32D2D;
-}
-.issue-stat-processing {
-  background: #E6F1FB;
-  border-color: #B5D4F4;
-}
-.issue-stat-processing .issue-stat-label {
-  color: #0C447C;
-}
-.issue-stat-processing .issue-stat-count {
-  color: #0C447C;
-}
-.issue-stat-verify {
-  background: #FAEEDA;
-  border-color: #FAC775;
-}
-.issue-stat-verify .issue-stat-label {
-  color: #854F0B;
-}
-.issue-stat-verify .issue-stat-count {
-  color: #854F0B;
-}
+.issue-stat-pending,
+.issue-stat-processing,
+.issue-stat-verify,
 .issue-stat-closed {
-  background: #EAF3DE;
-  border-color: #C0DD97;
+  background: var(--c-bg-1, #fff);
+  border-color: var(--c-border-3, #e0e0e0);
 }
+.issue-stat-pending .issue-stat-label,
+.issue-stat-processing .issue-stat-label,
+.issue-stat-verify .issue-stat-label,
 .issue-stat-closed .issue-stat-label {
-  color: #3B6D11;
+  color: var(--c-text-3, #666);
 }
+.issue-stat-pending .issue-stat-count,
+.issue-stat-processing .issue-stat-count,
+.issue-stat-verify .issue-stat-count,
 .issue-stat-closed .issue-stat-count {
-  color: #3B6D11;
+  color: var(--c-text-1, #1a1a1a);
 }
 
 /* ===== 问题与课题协作 - 工具栏 ===== */
@@ -3910,14 +3889,6 @@
 }
 .issue-table tbody tr:last-child td {
   border-bottom: none;
-}
-
-/* ===== 问题与课题协作 - 表格行背景色 ===== */
-.issue-row-danger {
-  background: #FCEBEB !important;
-}
-.issue-row-warning {
-  background: #FAEEDA !important;
 }
 
 /* ===== 问题与课题协作 - 状态标签 ===== */
