@@ -17,12 +17,19 @@ function renderKnowledge(){
   const totalViews = KNOWLEDGE.reduce((s, k) => s + (k.views || 0), 0);
   const totalDownloads = KNOWLEDGE.reduce((s, k) => s + (k.downloads || 0), 0);
 
-  // 分类统计
+  // 分类统计（领域清单数据驱动，不再写死）
   const domainCounts = {};
   KNOWLEDGE.forEach(k => {
     domainCounts[k.domain] = (domainCounts[k.domain] || 0) + 1;
   });
-  const domainOrder = ['方法论与框架','流程与SOP','成本与核算','风控与应急','人员管理','客诉与话术','效率与AI','培训与入门'];
+  const domainOrder = kypDomainList();
+  kypSortMode = 'default'; // 模块重渲染时排序回到默认（与筛选、搜索的重置行为一致）
+  // 热门标签（从知识的标签字段自动聚合，取前8个）
+  const hotTags = (() => {
+    var tc = {};
+    KNOWLEDGE.forEach(function(k){ (k.tags||'').split(/[,，、;；]/).forEach(function(t){ t = t.trim(); if(t) tc[t] = (tc[t]||0)+1; }); });
+    return Object.keys(tc).sort(function(a,b){ return tc[b]-tc[a]; }).slice(0,8);
+  })();
 
   const top5 = [...KNOWLEDGE].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 5);
 
@@ -89,6 +96,17 @@ function renderKnowledge(){
       <option value="all">全部 ${totalKnowledge}</option>
       ${domainOrder.filter(t => domainCounts[t]).map(t => `<option value="${t}">${t} ${domainCounts[t]}</option>`).join('')}
     </select>
+  </div>
+
+  <div style="display:flex;gap:8px;align-items:center;margin:0 0 14px 0;flex-wrap:wrap;">
+    ${hotTags.length ? '<span style="font-size:11px;color:#64748b;flex-shrink:0;">🏷️ 热门标签：</span>' + hotTags.map(function(t){ return '<span style="font-size:11px;padding:3px 10px;background:#f0f9ff;border-radius:12px;cursor:pointer;color:#0284c7;border:1px solid #bae6fd;white-space:nowrap;transition:all 0.15s;" onclick="kypFilterByTag(\'' + escHtml(t) + '\')" onmouseover="this.style.background=\'#e0f2fe\'" onmouseout="this.style.background=\'#f0f9ff\'">#' + escHtml(t) + '</span>'; }).join('') : ''}
+    <span style="margin-left:auto;display:flex;gap:6px;align-items:center;flex-shrink:0;">
+      <span style="font-size:11px;color:#64748b;">排序：</span>
+      ${[['default','默认'],['new','最新'],['hot','最热'],['downloads','最多下载']].map(function(s){
+        var on = kypSortMode === s[0];
+        return '<span class="kyp-sort-btn" data-sort="' + s[0] + '" onclick="kypSetSort(\'' + s[0] + '\')" style="font-size:12px;padding:4px 12px;border-radius:12px;cursor:pointer;border:1px solid ' + (on ? '#1e293b' : '#e2e8f0') + ';background:' + (on ? '#1e293b' : '#fff') + ';color:' + (on ? '#fff' : '#475569') + ';transition:all 0.15s;">' + s[1] + '</span>';
+      }).join('')}
+    </span>
   </div>
 
   <div class="kyp-layout">
@@ -177,6 +195,13 @@ function renderKnowledge(){
 
 // ===== 知识能量池 · 全局筛选函数 =====
 var kypCurrentType = 'all';
+var kypSortMode = 'default';
+// 领域清单数据驱动：从现有知识自动聚合（按数量降序），新增/改名领域零代码维护
+function kypDomainList(){
+  var counts = {};
+  KNOWLEDGE.forEach(function(k){ if(k.domain) counts[k.domain] = (counts[k.domain]||0)+1; });
+  return Object.keys(counts).sort(function(a,b){ return counts[b]-counts[a]; });
+}
 function kypFilter(type) {
   kypCurrentType = type;
   // 同步下拉框选中（防止外部调用时不一致）
@@ -209,6 +234,31 @@ function kypSearch(val) {
 function kypFilterByTag(tag) {
   var input = document.querySelector('#kyp-search-field');
   if (input) { input.value = tag; kypSearch(tag); }
+}
+// 排序切换：仅重排卡片 DOM（与长按拖拽排序共存，不触发页面重渲染）
+function kypSetSort(mode) {
+  kypSortMode = mode;
+  var grid = document.getElementById('kyp-grid');
+  if (!grid) return;
+  function findK(el){ return KNOWLEDGE.find(function(k){ return String(k.id) === String(el.dataset.id); }) || {}; }
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.kyp-card'));
+  if (mode === 'default') {
+    var order = {high:0, normal:1, low:2};
+    cards.sort(function(a,b){ var ka=findK(a), kb=findK(b); return (order[ka.priority||'normal']||1) - (order[kb.priority||'normal']||1); });
+  } else if (mode === 'new') {
+    cards.sort(function(a,b){ var ka=findK(a), kb=findK(b); return (kb.updateTime||kb.createdAt||'').localeCompare(ka.updateTime||ka.createdAt||''); });
+  } else {
+    var key = (mode === 'hot') ? 'views' : 'downloads';
+    cards.sort(function(a,b){ var ka=findK(a), kb=findK(b); return (kb[key]||0) - (ka[key]||0); });
+  }
+  cards.forEach(function(c){ grid.appendChild(c); });
+  var btns = document.querySelectorAll('.kyp-sort-btn');
+  btns.forEach(function(b){
+    var on = b.getAttribute('data-sort') === mode;
+    b.style.background = on ? '#1e293b' : '#fff';
+    b.style.color = on ? '#fff' : '#475569';
+    b.style.borderColor = on ? '#1e293b' : '#e2e8f0';
+  });
 }
 
 // ===== 知识卡片拖拽排序（iOS 长按重排：长按进入拖拽，拖动时其他卡片实时让位，松手落位）=====
@@ -505,7 +555,8 @@ function deleteKnowledge(id) {
 // ===== 知识表单弹窗 =====
 function showKnowledgeForm(record) {
   var isEdit = !!record;
-  var domainOptions = ['方法论与框架','流程与SOP','成本与核算','风控与应急','人员管理','客诉与话术','效率与AI','培训与入门'];
+  var domainOptions = kypDomainList();
+  if (k.domain && domainOptions.indexOf(k.domain) < 0) domainOptions.unshift(k.domain);
   var permOptions = ['公开','内部','受限'];
   var k = record || {};
   var m = document.getElementById('kyp-form-overlay'); if(m) m.remove();
@@ -521,7 +572,7 @@ function showKnowledgeForm(record) {
     + '<div class="sd-prompt-body">'
     +   '<label>标题</label><div class="sd-prompt-input-wrap"><input type="text" id="kf-title" class="sd-prompt-input" value="'+escHtml(k.title)+'"></div>'
     +   '<div class="kyp-form-row">'
-    +     '<div><label>知识领域</label><select id="kf-domain" class="sd-prompt-input">'+optHtml(domainOptions, k.domain||domainOptions[0])+'</select></div>'
+    +     '<div><label>知识领域</label><input type="text" id="kf-domain" class="sd-prompt-input" list="kf-domain-list" value="'+escHtml(k.domain||domainOptions[0]||'')+'" placeholder="下拉选择或直接输入新领域"><datalist id="kf-domain-list">'+optHtml(domainOptions, '')+'</datalist></div>'
     +     '<div><label>关联项目</label><select id="kf-project" class="sd-prompt-input"><option value="">通用（不限项目）</option>'+PROJECTS.map(function(p){return '<option value="'+p.id+'"'+(k.projectId===p.id?' selected':'')+'>'+p.name+'</option>';}).join('')+'</select></div>'
     +   '</div>'
     +   '<div class="kyp-form-row">'
