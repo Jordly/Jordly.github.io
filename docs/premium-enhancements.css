@@ -1344,8 +1344,12 @@
   50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
 }
 
-/* 模块标题增强 */
-.module-title {
+/* 模块标题增强（2026-12-21：统一全部19个内容页大标题为蓝色渐变字） */
+.module-title,
+.page-header h2,
+.rstr-title,
+.kyp-title,
+.aic-hero h2 {
   font-size: 20px !important;
   font-weight: 700 !important;
   background: linear-gradient(135deg, #185FA5 0%, #4F46E5 100%) !important;
