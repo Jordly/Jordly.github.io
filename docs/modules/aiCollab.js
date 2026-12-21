@@ -139,8 +139,8 @@ var AIC_CONNECTORS = [
   {group:"im",   name:"钉钉",             data:"群通知 / 待办 / 审批",            scenes:[8,12,14], status:"ready"},
   {group:"im",   name:"企业微信",         data:"群通知 / 客户联系",               scenes:[8],       status:"ready"},
   // 文档报表
-  {group:"doc",  name:"腾讯文档",         data:"在线表格 / 报表落库",             scenes:[7,21],    status:"ready"},
-  {group:"doc",  name:"金山文档",         data:"在线表格 / 报表落库",             scenes:[7],       status:"ready"},
+  {group:"doc",  name:"腾讯文档",         data:"在线表格 / 报表数据",             scenes:[7,21],    status:"ready"},
+  {group:"doc",  name:"金山文档",         data:"在线表格 / 报表数据",             scenes:[7],       status:"ready"},
   {group:"doc",  name:"飞书",             data:"多维表格 / 审批流",               scenes:[14],      status:"ready"},
   // 数据底座（自家云同步，已连接）
   {group:"base", name:"腾讯云 CloudBase", data:"全模块数据云端同步（自动探测）",  scenes:[],        status:"on"}
@@ -477,20 +477,20 @@ function aicRenderFace(st, rate, normalCount, assetCount, total){
   var html = "";
 
   html += '<div class="aic-stats">' +
-      '<div class="aic-stat"><b>' + rate + '%</b><span>场景点亮率（已常态化 + 已沉淀复用 ÷ ' + total + '）</span></div>' +
+      '<div class="aic-stat"><b>' + rate + '%</b><span>场景推进率</span></div>' +
       '<div class="aic-stat"><b>' + normalCount + '</b><span>已常态化场景数</span></div>' +
-      '<div class="aic-stat"><b>' + assetCount + '</b><span>已沉淀复用场景数（资产沉淀量）</span></div>' +
+      '<div class="aic-stat"><b>' + assetCount + '</b><span>已沉淀复用场景数</span></div>' +
     '</div>' +
     '<div class="aic-flywheel">' +
       '<div class="aic-fw-step hl"><b>① 派活</b><small>在场景卡上选活交给 AI</small></div>' +
       '<span class="aic-fw-arrow">→</span>' +
       '<div class="aic-fw-step"><b>② AI 执行</b><small>系统外工具完成</small></div>' +
       '<span class="aic-fw-arrow">→</span>' +
-      '<div class="aic-fw-step"><b>③ 成果回流</b><small>写入既有模块落库</small></div>' +
+      '<div class="aic-fw-step"><b>③ 成果回流</b><small>写入对应业务模块</small></div>' +
       '<span class="aic-fw-arrow">→</span>' +
-      '<div class="aic-fw-step"><b>④ 资产沉淀</b><small>归入三层资产底座</small></div>' +
+      '<div class="aic-fw-step"><b>④ 资产沉淀</b><small>沉淀为可复用资产</small></div>' +
       '<span class="aic-fw-arrow">→</span>' +
-      '<div class="aic-fw-step hl"><b>⑤ 反哺复用</b><small>资产让下一次更准更快</small></div>' +
+      '<div class="aic-fw-step hl"><b>⑤ 反哺复用</b><small>下次干活直接用</small></div>' +
       '<span class="aic-fw-arrow">↺</span>' +
     '</div>';
 
