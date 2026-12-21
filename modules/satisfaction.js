@@ -94,22 +94,6 @@ function renderSatisfaction(){
 
   <!-- 评分说明 -->
 
-  <div class="card" style="margin-bottom:16px;padding:14px 18px;">
-
-    <div style="font-size:13px;font-weight:500;margin-bottom:8px;">📋 评分机制说明</div>
-
-    <div style="font-size:12px;color:var(--c-text-2);line-height:2;">
-
-      <div>🟢 <b>对外（项目方）</b>：只记录感受描述（非常满意/满意/一般/不满意），<b>不展示分值</b>，由上级领导与项目沟通后填写</div>
-
-      <div>🔵 <b>对内（上级评定）</b>：上级基于沟通内容 + 校验真伪，给出 <b>10 / 8 / 6 / 3 / 0</b> 五档评分</div>
-
-      <div>🟡 <b>核心目的</b>：帮助员工提能提效，改进不足，<b>不是惩罚工具</b>，是友好协作的桥梁</div>
-
-    </div>
-
-  </div>
-
 
 
   <!-- 统计卡片 -->

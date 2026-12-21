@@ -24,6 +24,7 @@ function switchGoalTab(type, el) {
   var tabs = document.querySelectorAll('#goal-tabs .goal-tab');
   tabs.forEach(function(t) { t.classList.remove('active'); });
   if (el) el.classList.add('active');
+  if (typeof _moduleCache !== 'undefined') _moduleCache['target'] = null; // 缓存失效：切换分类后强制重渲染（原先未清缓存导致点击无效）
   renderModule('target');
 }
 
@@ -47,7 +48,6 @@ function renderTarget() {
   <div class="module-header">
     <div>
       <div class="module-title">🎯 目标与权责管理</div>
-      <div style="font-size:12px;color:var(--c-text-3);margin-top:4px;">定义项目目标与权责，避免推诿</div>
     </div>
     <div class="module-actions">
       ${can ? '<button class="btn btn-primary btn-sm" onclick="showAddGoal()">＋ 新增目标</button>' : ''}

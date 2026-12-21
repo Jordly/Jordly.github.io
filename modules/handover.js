@@ -22,20 +22,6 @@ function renderHandover(){
 
 
 
-  <div class="card" style="background:var(--c-yellow-bg);border-color:var(--c-yellow);margin-bottom:16px;">
-
-    <div style="font-size:13px;color:var(--c-yellow);font-weight:500;">💡 项目承接规范说明</div>
-
-    <div style="font-size:12px;color:var(--c-yellow);margin-top:4px;">
-
-      发起交接后，系统自动生成交接清单（基础档案+目标责任+运营现状+进行中课题+未关闭问题）。接收人确认后，系统自动更新负责人字段并归档留痕。
-
-    </div>
-
-  </div>
-
-
-
   <div class="card">
 
     <div class="card-title">交接记录</div>
@@ -75,7 +61,6 @@ function renderHandover(){
   <div class="card" style="margin-top:16px;">
 
     <div class="card-title">📋 项目交接状态总览</div>
-    <div style="font-size:12px;color:#64748b;margin-top:-8px;margin-bottom:10px;">基于交接记录动态计算各项目当前PM承接状态</div>
 
     <table class="data-table">
 
