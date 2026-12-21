@@ -351,10 +351,6 @@ function aicEnsureStyle(){
       '.aic-fw-step.hl{border-color:#534ab7;background:rgba(83,74,183,.06);}' +
       '.aic-fw-step.hl b{color:#534ab7;}' +
       '.aic-fw-arrow{color:#534ab7;font-weight:700;font-size:15px;}' +
-      '.aic-assets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}' +
-      '.aic-asset{background:#fff;border:1px solid #e2e8f0;border-left:3px solid #534ab7;border-radius:10px;padding:10px 14px;font-size:12.5px;}' +
-      '.aic-asset b{display:block;font-size:13px;}' +
-      '.aic-asset small{display:block;color:#64748b;margin-top:2px;font-size:11.5px;}' +
       '.aic-line{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px 18px;margin-bottom:14px;}' +
       '.aic-line-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;border-left:4px solid;padding-left:12px;margin-bottom:4px;}' +
       '.aic-line-head h3{font-size:15.5px;}' +
@@ -426,7 +422,7 @@ function aicEnsureStyle(){
       '.aic-lcbody{padding:0 18px 14px 22px;}' +
       '.aic-hint{font-size:12px;color:#64748b;background:#fbfdfe;border:1px dashed #e2e8f0;border-radius:10px;padding:8px 14px;margin-top:4px;}' +
       '.aic-hint b{color:#1e293b;}' +
-      '@media (max-width:860px){.aic-stats,.aic-assets{grid-template-columns:1fr;}}';
+      '@media (max-width:860px){.aic-stats{grid-template-columns:1fr;}}';
   document.head.appendChild(s);
 }
 
@@ -452,7 +448,6 @@ function renderAiCollab(){
   // ── 顶部说明 ──
   html += '<div class="aic-hero">' +
     '<h2>🤖 人机协同驾驶舱</h2>' +
-    '<p>点 → 线 → 面：AI 场景在系统外执行，成果回流既有模块落库；专家=谁来干、技能=怎么干、连接器=用什么系统数据干。既有模块零改动，这里是第 19 个一级入口。</p>' +
   '</div>';
 
   // ── 二级 Tab ──
@@ -481,9 +476,7 @@ function renderAiCollab(){
 function aicRenderFace(st, rate, normalCount, assetCount, total){
   var html = "";
 
-  // 面 · 协同总览
-  html += '<div class="aic-layer aic-lt-face">面 · 协同总览</div>' +
-    '<div class="aic-stats">' +
+  html += '<div class="aic-stats">' +
       '<div class="aic-stat"><b>' + rate + '%</b><span>场景点亮率（已常态化 + 已沉淀复用 ÷ ' + total + '）</span></div>' +
       '<div class="aic-stat"><b>' + normalCount + '</b><span>已常态化场景数</span></div>' +
       '<div class="aic-stat"><b>' + assetCount + '</b><span>已沉淀复用场景数（资产沉淀量）</span></div>' +
@@ -499,11 +492,6 @@ function aicRenderFace(st, rate, normalCount, assetCount, total){
       '<span class="aic-fw-arrow">→</span>' +
       '<div class="aic-fw-step hl"><b>⑤ 反哺复用</b><small>资产让下一次更准更快</small></div>' +
       '<span class="aic-fw-arrow">↺</span>' +
-    '</div>' +
-    '<div class="aic-assets">' +
-      '<div class="aic-asset"><b>📊 数据资产</b><small>看板数据、VOC 洞察、绩效档案 → 项目总览 / 运维调研 / 绩效看板</small></div>' +
-      '<div class="aic-asset"><b>📚 知识资产</b><small>话术库、质检规则、风控案例 → 核心知识能量池</small></div>' +
-      '<div class="aic-asset"><b>🧭 方法论资产</b><small>SOP、预案模板、带教课程、提示词库 → 承接规范 / 预案 / 知识池</small></div>' +
     '</div>';
 
   // 线 + 点 · 三条业务主线大卡（默认收起=总览只看逻辑；点击展开该线场景清单）
@@ -539,9 +527,6 @@ function aicRenderFace(st, rate, normalCount, assetCount, total){
       (open ? '<div class="aic-lcbody"><div class="aic-line-assets">主要沉淀资产：' + aicEsc(line.assets) + '</div><div class="aic-srows">' + rows + '</div></div>' : '') +
     '</div>';
   });
-
-  // 操作提示：讲清"点线面"逻辑
-  html += '<div class="aic-hint"><b>怎么读懂这页（点 → 线 → 面）：</b>① <b>点</b>=清单里的每一行，一个 AI 提效场景，状态徽章点击流转「待立项 → 试用中 → 已常态化 → 已沉淀复用」，「→ 模块名」直达成果回流模块；② <b>线</b>=三张大卡，服务/管理/运营三条业务主线，默认收起只看进度，干活时点开清单；③ <b>面</b>=顶部的三指标、闭环飞轮、三层资产底座，是全部场景汇成的协同全景；④ 明细看对应页签：专家=谁来干、技能=怎么干、连接器=用什么系统数据干。</div>';
   return html;
 }
 
