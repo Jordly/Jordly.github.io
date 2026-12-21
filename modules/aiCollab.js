@@ -535,7 +535,7 @@ function aicRenderFace(st, rate, normalCount, assetCount, total){
 var AIC_LINE_NAMES = { svc:"服务线", mgr:"管理线", ops:"运营线" };
 
 function aicRenderExperts(){
-  var html = '<div class="aic-layer aic-lt-line">专家 · 谁来干（按三线分类）</div>' + aicRenderFilterBar("expert",
+  var html = '<div class="aic-layer aic-lt-line">专家</div>' + aicRenderFilterBar("expert",
     [{v:"all", n:"全部"}, {v:"svc", n:"服务线"}, {v:"mgr", n:"管理线"}, {v:"ops", n:"运营线"}], aicExpFilter);
   var list = AIC_EXPERTS.filter(function(x){ return aicExpFilter === "all" || x.line === aicExpFilter; });
   list = aicSortList(list);
@@ -555,14 +555,14 @@ function aicRenderExperts(){
         '<span style="margin-left:auto;">' + aicEsc(AIC_LINE_NAMES[x.line] || "") + '</span></div>' +
     '</div>';
   });
-  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>专家 = AI 扮演的职能角色（提示词角色包）；鼠标悬停卡片出现「召唤」按钮，点击记录启用意向并计入真实调用（再次点击不变）；提示词角色包绑定真实 AI 工具为第二步内容，逐场景点亮时启用。</div>';
+  html += '</div>';
   return html;
 }
 
 /* ── 技能 Tab：怎么干（动作类型筛选 + 排序） ── */
 
 function aicRenderSkills(){
-  var html = '<div class="aic-layer aic-lt-line">技能 · 怎么干（按动作类型分类）</div>' + aicRenderFilterBar("skill",
+  var html = '<div class="aic-layer aic-lt-line">技能</div>' + aicRenderFilterBar("skill",
     [{v:"all", n:"全部"}].concat(AIC_SKILL_CATS.map(function(c){ return {v:c.id, n:c.name}; })), aicSkillFilter);
   var list = AIC_SKILLS.filter(function(x){ return aicSkillFilter === "all" || x.cat === aicSkillFilter; });
   list = aicSortList(list);
@@ -578,19 +578,19 @@ function aicRenderSkills(){
       '<b class="xn">⚡ ' + aicEsc(x.name) + '</b>' +
       '<div class="xd">适用场景：' + aicEsc(x.scene) + '</div>' +
       '<div class="xd">输入 ' + aicEsc(x.input) + ' → 输出 ' + aicEsc(x.output) + '</div>' +
-      '<div class="aic-xmeta"><span>提示词模板：待第二步接入</span>' +
+      '<div class="aic-xmeta">' +
         (use > 0 ? '<span class="aic-use">· 已被调用 ' + use + ' 次</span>' : '') +
         '<span style="margin-left:auto;">' + aicEsc(catName) + '</span></div>' +
     '</div>';
   });
-  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>技能 = AI 干活的标准化能力包；鼠标悬停卡片出现「安装」按钮，点击记录启用意向并计入真实调用（再次点击不变）；提示词模板入口第二步启用。</div>';
+  html += '</div>';
   return html;
 }
 
 /* ── 连接器 Tab：用什么系统数据干（系统类型筛选 + 状态圆点；目录展示，非真实接入） ── */
 
 function aicRenderConnectors(){
-  var html = '<div class="aic-layer aic-lt-line">连接器 · 用什么系统数据干（目录展示）</div>' + aicRenderFilterBar("conn",
+  var html = '<div class="aic-layer aic-lt-line">连接器</div>' + aicRenderFilterBar("conn",
     [{v:"all", n:"全部"}].concat(AIC_CONN_GROUPS.map(function(g){ return {v:g.id, n:g.name}; })), aicConnFilter);
   var list = AIC_CONNECTORS.filter(function(x){ return aicConnFilter === "all" || x.group === aicConnFilter; });
   html += '<div class="aic-cards">';
@@ -607,7 +607,7 @@ function aicRenderConnectors(){
       '<div class="aic-xmeta"><span>可驱动场景：' + aicEsc(scenesTxt) + '</span><span style="margin-left:auto;">' + aicEsc(groupName) + '</span></div>' +
     '</div>';
   });
-  html += '</div><div class="aic-hint" style="margin-top:12px;"><b>说明：</b>鼠标悬停卡片出现「连接」按钮——点击记录该系统接入状态（圆点变🟢，再次点击断开），真实接入配置在第二步逐个进行；🟢 绿点=已连接、🔵 蓝点=可接入（平台支持但尚未开通）、⚪ 灰点=暂缓。腾讯云 CloudBase 为系统自带云同步、默认已连接。</div>';
+  html += '</div>';
   return html;
 }
 
