@@ -447,7 +447,7 @@ function renderAiCollab(){
 
   // ── 顶部说明 ──
   html += '<div class="aic-hero">' +
-    '<h2>🤖 人机协同驾驶舱</h2>' +
+    '<h2>人机协同驾驶舱</h2>' +
   '</div>';
 
   // ── 二级 Tab ──

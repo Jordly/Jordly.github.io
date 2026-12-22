@@ -35,7 +35,7 @@ function renderAssessment(){
   const compatBand = getCompatibilityBand(avgCompat);
 
   // ===== 开始渲染 =====
-  let html = `<div class="page-header"><h2>📊 项目适配度评估</h2>
+  let html = `<div class="page-header"><h2>项目适配度评估</h2>
     <div class="page-actions" style="display:flex;justify-content:flex-end;gap:8px;">
       <button class="btn btn-sm" onclick="importAssessment()">📥 导入</button>
       <button class="btn btn-sm" onclick="exportAssessment()">📤 导出</button>

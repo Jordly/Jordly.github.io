@@ -281,7 +281,7 @@ function renderEventPlan() {
 function sepRenderHeader(){
   var html = '';
   html += '<div class="module-header">';
-  html += '<div><div class="module-title">📋 特殊活动预案</div></div>';
+  html += '<div><div class="module-title">特殊活动预案</div></div>';
   html += '</div>';
 
   html += '<div style="margin-bottom:16px;padding:14px 16px;background:linear-gradient(135deg,#E1F5EE,#E6F1FB);border-radius:10px;border:1px solid #9FE1CB;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">';

@@ -26,7 +26,7 @@ function renderCost(){
 
     <div>
 
-      <div class="module-title">💰 成本与利润管理</div>
+      <div class="module-title">成本与利润管理</div>
 
     </div>
 

@@ -15,7 +15,7 @@ function renderTarget(){
 
     <div>
 
-      <div class="module-title">🎯 目标与权责管理</div>
+      <div class="module-title">目标与权责管理</div>
 
     </div>
 

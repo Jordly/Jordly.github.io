@@ -8,7 +8,7 @@ function renderHandover(){
 
     <div>
 
-      <div class="module-title">🔄 项目交接管理</div>
+      <div class="module-title">项目交接管理</div>
 
     </div>
 

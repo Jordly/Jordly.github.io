@@ -14,7 +14,7 @@ function renderOperation() {
   ${renderFilterBar()}
   <div class="module-header">
     <div>
-      <div class="module-title">📈 服务与进度追踪 · 健康度评估</div>
+      <div class="module-title">服务与进度追踪 · 健康度评估</div>
     </div>
   </div>
   ${renderHealthOverviewCards(projects)}

@@ -41,7 +41,7 @@ function renderNotifications(){
   return `<div style="border-top:3px solid;border-image:linear-gradient(90deg,#0ABAB5,#3b82f6,#8b5cf6) 1;margin-bottom:20px;"></div>
     <div class="module-header">
     <div>
-      <div class="module-title">&#x1F514; 系统用户管理</div>
+      <div class="module-title">系统用户管理</div>
     </div>
     <div class="module-actions">
       <button class="btn btn-sm btn-primary" onclick="showAddUser()">&#xFF0B; 新增用户</button>

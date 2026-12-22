@@ -4,7 +4,7 @@ function renderPerformance() {
   var tab = window._perfTab;
   var tabBar = ''
     +'<div class="module-header" style="margin-bottom:0;">'
-      +'<div><div class="module-title">📈 客服绩效看板</div></div>'
+      +'<div><div class="module-title">客服绩效看板</div></div>'
     +'</div>'
     +'<div style="display:flex;gap:0;border-bottom:1px solid var(--c-border,#e2e8f0);margin-bottom:16px;">'
       +'<div style="padding:10px 20px;font-size:13px;cursor:pointer;border-bottom:2px solid '+(tab==='performance'?'#0B9B96':'transparent')+';color:'+(tab==='performance'?'#0B9B96':'var(--c-text-2)')+';font-weight:'+(tab==='performance'?'600':'400')+';" onclick="window._perfTab=\'performance\';if(typeof _moduleCache!==\'undefined\')_moduleCache[\'performance\']=null;renderModule(\'performance\')">📊 绩效测算</div>'

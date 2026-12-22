@@ -103,7 +103,7 @@ function renderDashboard(){
 
   <div class="module-header">
     <div>
-      <div class="module-title">📊 长信客服项目智览中心</div>
+      <div class="module-title">长信客服项目智览中心</div>
     </div>
     <div class="module-actions">
       <button class="btn btn-sm" onclick="exportDashboard()">📥 导出报表</button>

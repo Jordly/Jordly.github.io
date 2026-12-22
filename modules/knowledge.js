@@ -40,7 +40,6 @@ function renderKnowledge(){
   <div class="kyp-header">
     <div class="kyp-header-left">
       <div class="kyp-title-row">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#185FA5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
         <h1 class="kyp-title">核心知识能量池</h1>
       </div>
     </div>

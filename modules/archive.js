@@ -15,7 +15,7 @@ function renderArchive(){
 
     <div>
 
-      <div class="module-title">📋 项目基础档案</div>
+      <div class="module-title">项目基础档案</div>
 
     </div>
 

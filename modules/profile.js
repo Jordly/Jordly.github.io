@@ -18,7 +18,7 @@ function renderProfile(){
   const wechatBound = u.wechatBound || userInDb.wechatBound || true;
   const keepStatus = u.keepStatus || userInDb.keepStatus || false;
 
-  let html = `<div class="page-header"><h2>👤 个人基础设置</h2></div>`;
+  let html = `<div class="page-header"><h2>个人基础设置</h2></div>`;
 
   html += `<div style="display:flex;gap:20px;flex-wrap:wrap;">`;
 
@@ -826,7 +826,7 @@ function exportRisk(){
   showExportDialog(headers, rows, `项目风险预警_${new Date().toISOString().slice(0,10)}`, '项目风险预警');
 }
 function renderComparison(){
-  let html = `<div class="page-header"><h2>📊 项目对比分析</h2>
+  let html = `<div class="page-header"><h2>项目对比分析</h2>
     <button class="btn" onclick="exportComparison()">导出对比报告</button>
   </div>`;
 

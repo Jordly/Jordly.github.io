@@ -72,7 +72,7 @@ function renderSatisfaction(){
 
     <div>
 
-      <div class="module-title">💯 项目服务评定</div>
+      <div class="module-title">项目服务评定</div>
 
     </div>
 

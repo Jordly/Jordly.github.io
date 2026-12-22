@@ -542,7 +542,7 @@ var _renderSystemData = function(){
     return ''
     +'<div class="module-header">'
       +'<div>'
-        +'<div class="module-title">🗄️ 数据管理中台</div>'
+        +'<div class="module-title">数据管理中台</div>'
       +'</div>'
       +'<div style="display:flex;gap:8px;align-items:center;">'
         +'<button class="btn btn-xs" onclick="window._sdAllExpanded=true;_moduleCache[\'systemData\']=null;renderModule(\'systemData\')">展开全部</button>'
@@ -679,7 +679,7 @@ var _renderSystemData = function(){
 
   return ''
   +'<div class="module-header">'
-    +'<div><div class="module-title">🗄️ '+tableDef.label+'</div></div>'
+    +'<div><div class="module-title">'+tableDef.label+'</div></div>'
     +'<div class="module-actions">'
       +'<button class="btn btn-sm" onclick="backSystemDataCatalog()">← 返回目录</button>'
       +(isLog?'':'<button class="btn btn-primary btn-sm" onclick="addSystemDataRow()">+ 新增</button>')
@@ -946,7 +946,7 @@ function exportBizTables(){
 '<div class="sysdata-page">\n'+
 '  <div class="module-header">\n'+
 '    <div>\n'+
-'      <div class="module-title">🗄️ 数据管理中台</div>\n'+
+'      <div class="module-title">数据管理中台</div>\n'+
 '    </div>\n'+
 '  </div>\n'+
 '\n'+
