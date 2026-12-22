@@ -5566,3 +5566,9 @@ textarea.rstr-input{height:auto;padding:8px 10px;resize:vertical;}
   color: #0b9b96 !important;
 }
 
+
+/* ===== 页面大标题间距统一（2026-12-22）：全部对齐 module-header 的 16px 下间距，标题文字归零默认边距 ===== */
+.page-header { margin-bottom: 16px; }
+.page-header h2 { margin: 0; }
+.kyp-header { margin-bottom: 16px !important; }
+.aic-hero { margin-bottom: 16px !important; }

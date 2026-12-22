@@ -47,7 +47,7 @@ function renderTarget() {
   html += `
   <div class="module-header">
     <div>
-      <div class="module-title">🎯 目标与权责管理</div>
+      <div class="module-title">目标与权责管理</div>
     </div>
     <div class="module-actions">
       ${can ? '<button class="btn btn-primary btn-sm" onclick="showAddGoal()">＋ 新增目标</button>' : ''}
