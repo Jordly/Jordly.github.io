@@ -35,16 +35,11 @@ function renderAssessment(){
   const compatBand = getCompatibilityBand(avgCompat);
 
   // ===== 开始渲染 =====
-  let html = `<div class="page-header"><h2>项目适配度评估</h2>
-    <div class="page-actions" style="display:flex;justify-content:flex-end;gap:8px;">
-      <button class="btn btn-sm" onclick="importAssessment()">📥 导入</button>
-      <button class="btn btn-sm" onclick="exportAssessment()">📤 导出</button>
-      <button class="btn btn-sm btn-primary" onclick="showCompareModal()">🔄 自由对比</button>
-    </div>
-  </div>`;
+  let html = `<div class="page-header"><h2>项目适配度评估</h2></div>`;
 
-  // 筛选栏（使用系统统一的 filter-bar-v4 规范）
-  html += `<div class="filter-bar-v4">`;
+  // 筛选栏（使用系统统一的 filter-bar-v4 规范）+ 右侧操作按钮同行排布
+  html += `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">`;
+  html += `<div class="filter-bar-v4" style="flex:1;min-width:0;margin-bottom:0 !important;">`;
   html += `<div class="filter-row-v4">`;
   html += `  <div style="display:flex;align-items:center;gap:6px;">`;
   html += `    <span style="font-size:13px;color:var(--c-text-2);white-space:nowrap;">筛选项目</span>`;
@@ -67,7 +62,13 @@ function renderAssessment(){
   html += `  <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">`;
   html += `    <button class="btn btn-sm btn-primary" onclick="renderModule('assessment')">🔍 确定</button>`;
   html += `  </div>`;
-  html += `</div></div>`;
+  html += `</div>`;
+  html += `  <div style="display:flex;gap:8px;flex-shrink:0;">`;
+  html += `    <button class="btn btn-sm" onclick="importAssessment()">📥 导入</button>`;
+  html += `    <button class="btn btn-sm" onclick="exportAssessment()">📤 导出</button>`;
+  html += `    <button class="btn btn-sm btn-primary" onclick="showCompareModal()">🔄 自由对比</button>`;
+  html += `  </div>`;
+  html += `</div>`;
 
   // ===== 卡片区 =====
   html += `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">`;
