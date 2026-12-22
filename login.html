@@ -799,6 +799,81 @@
         padding: 32px 24px;
       }
     }
+
+    /* ===== 帮助弹窗（快速上手指南） ===== */
+    .help-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 20, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .help-overlay.show { display: flex; }
+    .help-modal {
+      background: linear-gradient(160deg, #0F1F3A 0%, #162B4A 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      max-width: 580px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 30px 32px 26px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      position: relative;
+    }
+    .help-modal h3 {
+      font-size: 19px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .help-modal .help-sub { font-size: 13px; color: rgba(255,255,255,0.55); margin-bottom: 18px; }
+    .help-close {
+      position: absolute;
+      top: 16px; right: 18px;
+      width: 30px; height: 30px;
+      border: none; border-radius: 8px;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.75);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .help-close:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .help-sec { margin-bottom: 16px; }
+    .help-sec-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #0ABAB5;
+      margin-bottom: 8px;
+    }
+    .help-sec ul { list-style: none; padding: 0; }
+    .help-sec li {
+      font-size: 13px;
+      color: rgba(255,255,255,0.82);
+      line-height: 1.9;
+      padding-left: 16px;
+      position: relative;
+    }
+    .help-sec li::before {
+      content: '';
+      position: absolute;
+      left: 2px; top: 11px;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(10,186,181,0.7);
+    }
+    .help-sec b { color: #D4AF37; font-weight: 600; }
+    .help-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12.5px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.8;
+    }
   </style>
 </head>
 <body>
@@ -883,9 +958,9 @@
     </a>
     <div class="nav-links">
       <a href="login.html" class="active">首页</a>
-      <a href="#features">功能</a>
-      <a href="#pricing">帮助</a>
-      <a href="#docs">文档</a>
+      <a href="#features" onclick="scrollToFeatures(event)">功能</a>
+      <a href="javascript:void(0)" onclick="showHelpModal()">帮助</a>
+      <a href="https://docs.qq.com/aio/DT2REUVNBY05UdUpN?_fid=OdDQSAcNTuJM" target="_blank" rel="noopener">文档</a>
     </div>
   </nav>
 
@@ -971,6 +1046,44 @@
 
   <!-- Toast 容器 -->
   <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 帮助弹窗：快速上手指南 -->
+  <div class="help-overlay" id="helpOverlay" onclick="if(event.target===this)closeHelpModal()">
+    <div class="help-modal">
+      <button class="help-close" onclick="closeHelpModal()">✕</button>
+      <h3>快速上手指南</h3>
+      <div class="help-sub">三步开始使用 · 遇到问题看这里</div>
+
+      <div class="help-sec">
+        <div class="help-sec-title">🚀 三步上手</div>
+        <ul>
+          <li><b>拿账号</b>：联系系统管理员开设账号，使用下发的初始密码登录</li>
+          <li><b>改密码</b>：登录后进入「系统设置 → 个人基础设置」修改密码，可勾选 7 天免登录</li>
+          <li><b>找板块</b>：左侧导航分 5 组（项目运营 / 质量与风控 / 团队与绩效 / 数智协同中心 / 系统设置），不同角色看到的菜单不同，由管理员配置</li>
+        </ul>
+      </div>
+
+      <div class="help-sec">
+        <div class="help-sec-title">🔐 数据安全须知</div>
+        <ul>
+          <li>数据保存在<b>当前电脑的浏览器</b>中，换电脑或清理浏览器缓存前，务必先用各板块的「导出」按钮备份</li>
+          <li>数据丢失后，用对应板块的「导入」功能选择之前的备份文件即可恢复</li>
+          <li>已接入云同步的板块自动上传云端；页面显示「本地模式」时数据仅存本机</li>
+        </ul>
+      </div>
+
+      <div class="help-sec">
+        <div class="help-sec-title">❓ 常见问题</div>
+        <ul>
+          <li><b>忘记密码</b>：联系管理员重置（登录页的「忘记密码」入口会提示联系路径）</li>
+          <li><b>看不到某菜单</b>：该角色未开通此板块权限，联系管理员在「系统权限管理」中开通</li>
+          <li><b>申请账号</b>：点击登录卡片的「注册账号」提交申请，等待管理员审批</li>
+        </ul>
+      </div>
+
+      <div class="help-foot">完整操作手册见顶部导航「文档」。手册包含全部 19 个板块的功能说明与操作步骤，由管理员维护更新。</div>
+    </div>
+  </div>
 
   <script>
     // 如果已登录，自动跳转到系统
@@ -1263,6 +1376,25 @@
       if (e.key === 'Enter') {
         doLogin(e);
       }
+    });
+
+    // 顶部导航：功能 → 平滑滚动到功能卡片区
+    function scrollToFeatures(e) {
+      e.preventDefault();
+      var el = document.getElementById('features');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // 顶部导航：帮助 → 弹窗
+    function showHelpModal() {
+      document.getElementById('helpOverlay').classList.add('show');
+    }
+    function closeHelpModal() {
+      document.getElementById('helpOverlay').classList.remove('show');
+    }
+    // 按 Esc 关闭帮助弹窗
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeHelpModal();
     });
   </script>
 
