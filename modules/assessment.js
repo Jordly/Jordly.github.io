@@ -63,6 +63,7 @@ function renderAssessment(){
   html += `    <button class="btn btn-sm btn-primary" onclick="renderModule('assessment')">🔍 确定</button>`;
   html += `  </div>`;
   html += `</div>`;
+  html += `</div>`;
   html += `  <div style="display:flex;gap:8px;flex-shrink:0;">`;
   html += `    <button class="btn btn-sm" onclick="importAssessment()">📥 导入</button>`;
   html += `    <button class="btn btn-sm" onclick="exportAssessment()">📤 导出</button>`;
