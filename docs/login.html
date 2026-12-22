@@ -874,6 +874,14 @@
       color: rgba(255,255,255,0.5);
       line-height: 1.8;
     }
+
+    /* ===== 功能标签点击时：功能卡片高亮脉冲（大屏无滚动空间时的可见反馈） ===== */
+    @keyframes featureFlash {
+      0%   { box-shadow: 0 0 0 0 rgba(10,186,181,0); }
+      25%  { box-shadow: 0 0 0 5px rgba(10,186,181,0.55); border-color: rgba(10,186,181,0.9); }
+      100% { box-shadow: 0 0 0 0 rgba(10,186,181,0); }
+    }
+    .feature-card.flash { animation: featureFlash 1.2s ease-out; }
   </style>
 </head>
 <body>
@@ -1378,11 +1386,21 @@
       }
     });
 
-    // 顶部导航：功能 → 平滑滚动到功能卡片区
+    // 顶部导航：功能 → 平滑滚动到功能卡片区 + 高亮脉冲反馈
     function scrollToFeatures(e) {
       e.preventDefault();
       var el = document.getElementById('features');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // 大屏页面可能没有滚动空间，补一个视觉脉冲：四张卡片依次高亮
+      var cards = document.querySelectorAll('.feature-card');
+      cards.forEach(function(c, i) {
+        c.classList.remove('flash');
+        void c.offsetWidth; // 重置动画
+        setTimeout(function() { c.classList.add('flash'); }, i * 120);
+      });
+      setTimeout(function() {
+        cards.forEach(function(c) { c.classList.remove('flash'); });
+      }, 2200);
     }
 
     // 顶部导航：帮助 → 弹窗

@@ -1166,7 +1166,7 @@ async function checkLogin() {
     var _faStr = localStorage.getItem('chanseen_auth');
     if (_faStr) {
       var _fa = JSON.parse(_faStr);
-      var _ma = 3600000;
+      var _ma = _fa.remember ? 604800000 : 3600000; // 修复2026-12-22：勾选7天免登录时放宽至7天，此前写死1小时导致免登录失效
       if (_fa.token && (Date.now() - _fa.loginAt) < _ma) {
         // 安全整改（2026-11-25）：移除 `|| USERS[0]` 兜底
         // 原逻辑在 token 中的用户匹配不到时直接落到 USERS[0]（超级管理员），
@@ -1217,7 +1217,7 @@ async function checkLogin() {
     if (authStr) {
       try {
         const auth = JSON.parse(authStr);
-        const maxAge = 60 * 60 * 1000;
+        const maxAge = auth.remember ? 7 * 24 * 60 * 60 * 1000 : 60 * 60 * 1000; // 修复2026-12-22：尊重7天免登录勾选
         if (auth.token && (Date.now() - auth.loginAt) < maxAge) {
           // 【防重置修复】加载云端数据前，先备份本地的用户数据
           var localUsersBackup = null;
@@ -1452,7 +1452,7 @@ async function checkLogin() {
       var _authStr = localStorage.getItem('chanseen_auth');
       if (_authStr) {
         var _auth = JSON.parse(_authStr);
-        var _maxAge = 60 * 60 * 1000;
+        var _maxAge = _auth.remember ? 604800000 : 3600000; // 修复2026-12-22：尊重7天免登录勾选
         if (_auth.token && (Date.now() - _auth.loginAt) < _maxAge) {
           // 安全整改（2026-11-25）：移除 `|| USERS[0]` 兜底与 token 内角色回退，
           // 必须精确匹配到真实账号才建立登录态（防止伪造 token 提权）。
