@@ -329,7 +329,7 @@ function aicEnsureStyle(){
   var s = document.createElement("style");
   s.id = "aic-style";
   s.textContent =
-      '.aic-page{max-width:1200px;margin:0 auto;}' +
+      '.aic-page{}' +
       '.aic-hero{background:linear-gradient(135deg,rgba(11,155,150,.08) 0%,rgba(37,99,235,.08) 50%,rgba(83,74,183,.08) 100%);border:1px solid rgba(11,155,150,.15);border-radius:14px;padding:20px 24px;color:#1f2937;margin-bottom:12px;}' +
       '.aic-hero h2{font-size:19px;margin-bottom:4px;color:#1f2937;}' +
       '.aic-hero p{font-size:12.5px;color:#4b5563;}' +
