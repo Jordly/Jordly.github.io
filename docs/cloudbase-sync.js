@@ -64,10 +64,12 @@
     } catch (e) { return []; }
   }
 
+  var _probeSeq = 0; // 并发探测序号：仅最新一次探测写入全局状态，避免旧探测覆盖新结果
   function probeCloud() {
     // 已探测过就直接用结果，避免重复请求
     if (_cloudOnline !== null) return Promise.resolve(_cloudOnline);
     if (!API_BASE) { _cloudOnline = false; return Promise.resolve(false); }
+    var seq = ++_probeSeq;
 
     return new Promise(function(resolve) {
       var settled = false;
@@ -75,7 +77,7 @@
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        _cloudOnline = ok;
+        if (seq === _probeSeq) _cloudOnline = ok;
         resolve(ok);
       }
 
@@ -340,9 +342,24 @@
   function saveAll(callback) {
     callback = callback || function() {};
 
-    if (OFFLINE_MODE || !API_BASE) {
-      // 本地模式：静默跳过，不弹提示、不发请求（数据已存本地，属正常状态）
+    if (!API_BASE) {
       callback(false);
+      return;
+    }
+    if (OFFLINE_MODE) {
+      // 自愈：离线状态下发生保存时，先重新探测一次（此时登录态/网络可能已恢复）
+      // 成功则恢复云同步并继续本次保存；失败照旧静默降级本地，界面零变化
+      log('离线状态下触发保存，尝试重新连接云端...');
+      _cloudOnline = null;
+      probeCloud().then(function(online) {
+        if (online) {
+          OFFLINE_MODE = false;
+          log('云端重连成功，继续保存');
+          saveAll(callback);
+        } else {
+          callback(false);
+        }
+      });
       return;
     }
 
@@ -473,7 +490,7 @@
 
   // 标记数据已变更（防抖，2秒后自动保存）
   function markDirty(key) {
-    if (OFFLINE_MODE || !API_BASE) return;
+    if (!API_BASE) return;
     if (key !== PILOT_KEY) return;  // 单表试点：其余键保持本地，不触发云端请求
     log('数据已变更: ' + key + '，准备同步到云端...');
     clearTimeout(_dirtyTimer);
@@ -489,7 +506,7 @@
   localStorage.setItem = function(key, value) {
     _originalSetItem.call(localStorage, key, value);
     // 登录态写入时：若此前因未登录判定离线，重新探测并恢复云同步（不改登录逻辑、不加可见反馈）
-    if (key === 'chanseen_auth' && _cloudOnline === false) {
+    if (key === 'chanseen_auth' && _cloudOnline !== true) {
       log('检测到登录态写入，重新探测云端...');
       _cloudOnline = null;
       probeCloud().then(function(online) {
