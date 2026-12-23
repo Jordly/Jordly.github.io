@@ -48,16 +48,18 @@ function stable(v) {
 /* 三路合并：base → client 与 base → server 各自算增删改，
    同一条被两边同时改时按「服务端优先」，客户端只保留服务端没有的改动。 */
 function merge3(baseJson, clientJson, serverJson) {
-  const b = toMap(baseJson), c = toMap(clientJson), s = toMap(serverJson);
-  if (!b || !c || !s) return { ok: false, reason: '非数组或非法 JSON' };
+  const b = baseJson === null ? null : toMap(baseJson);
+  const c = toMap(clientJson), s = toMap(serverJson);
+  if (!c || !s || (baseJson !== null && !b)) return { ok: false, reason: '非数组或非法 JSON' };
   const out = new Map(s);
   for (const [id, row] of c) {
-    if (!b.has(id) && !s.has(id)) out.set(id, row);          // 客户端新增
+    if (!b) { if (!s.has(id)) out.set(id, row); }           // 无基线：只补客户端新增，绝不覆盖已有记录
+    else if (!b.has(id) && !s.has(id)) out.set(id, row);    // 客户端新增
     else if (b.has(id) && s.has(id) && stable(b.get(id)) === stable(s.get(id)) && stable(c.get(id)) !== stable(b.get(id))) {
       out.set(id, row);                                     // 只有客户端改了
     }
   }
-  for (const id of b.keys()) {
+  for (const id of (b ? b.keys() : [])) {
     if (!c.has(id) && s.has(id) && stable(b.get(id)) === stable(s.get(id))) out.delete(id); // 只有客户端删了
   }
   return { ok: true, rows: Array.from(out.values()) };
@@ -93,7 +95,7 @@ export async function onRequestPost(context) {
     let finalJson = clientJson;
 
     if (cur && baseVersion !== serverVersion) {
-      const m = merge3(typeof baseJson === 'string' ? baseJson : cur.json, clientJson, cur.json);
+      const m = merge3(typeof baseJson === 'string' ? baseJson : null, clientJson, cur.json);
       if (!m.ok) return json({ error: 'merge failed', reason: m.reason }, 409);
       finalJson = JSON.stringify(m.rows);
     }

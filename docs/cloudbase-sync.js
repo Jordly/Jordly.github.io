@@ -541,8 +541,11 @@
 
   // 拦截 localStorage.setItem()
   localStorage.setItem = function(key, value) {
+    var prev = null;
+    try { prev = localStorage.getItem(key); } catch (e) {}
     _originalSetItem.call(localStorage, key, value);
-    if (key === PILOT_KEY && !_cb_syncing) _pendingUpload = true;
+    // 只有值真的变化才算用户编辑，避免页面初始化重写相同数据被误判为未上传改动
+    if (key === PILOT_KEY && !_cb_syncing && value !== prev) _pendingUpload = true;
     // 登录态写入时：若此前因未登录判定离线，重新探测并恢复云同步（不改登录逻辑、不加可见反馈）
     if (key === 'chanseen_auth' && _cloudOnline !== true) {
       log('检测到登录态写入，重新探测云端...');
