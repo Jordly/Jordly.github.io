@@ -1,13 +1,27 @@
 /* ============================================================
- * CS CloudHub 单表试点 · Cloudflare Pages Function（同源 /api/data）
+ * CS CloudHub 云同步接口 · Cloudflare Pages Function（同源 /api/data）
  * ------------------------------------------------------------
  * 前端零可见变化；D1 通过 env.DB 绑定注入，无前端密钥、无环境级 API Key。
- * 白名单仅 chansee_projects；三路合并按记录级，避免整包覆盖。
- * 门禁：方案 A —— 沿用现有前端登录态令牌 chanseen_auth，
+ * 白名单为第一批业务协作表（与 cloudbase-sync.js 的 SYNC_KEYS 保持一致）；
+ * 三路合并按记录级，避免整包覆盖。
+ * 门禁：沿用现有前端登录态令牌 chanseen_auth，
  *       只核对存在与格式（不改登录逻辑、不动权限判断）。
  * ============================================================ */
 
-const PILOT_KEYS = new Set(['chansee_projects']);
+const SYNC_KEYS = new Set([
+  'chansee_projects',
+  'chansee_assessments',
+  'chansee_goals',
+  'chansee_group_load_ratio',
+  'chansee_handovers',
+  'chansee_issues',
+  'chansee_knowledge',
+  'chansee_operations',
+  'chansee_risk_alerts',
+  'chansee_satisfaction',
+  'chansee_staff_config',
+  'chansee_workload_data'
+]);
 const ID_CANDIDATES = ['id', 'ID', 'Id', '_id', 'uuid', 'code', '编号', '工号', 'key'];
 
 function json(res, status = 200) {
@@ -69,7 +83,7 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   if (!await authorize(request, env)) return json({ error: 'forbidden' }, 403);
   const key = new URL(request.url).searchParams.get('key');
-  if (!PILOT_KEYS.has(key)) return json({ error: 'key not in pilot whitelist' }, 400);
+  if (!SYNC_KEYS.has(key)) return json({ error: 'key not in sync whitelist' }, 400);
   try {
     if (!env.DB) return json({ error: 'D1 binding missing' }, 500);
     const row = await env.DB.prepare('SELECT json, version, updated_at FROM kv WHERE key = ?').bind(key).first();
@@ -86,7 +100,7 @@ export async function onRequestPost(context) {
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
   const { key, json: clientJson, baseVersion, baseJson } = body;
-  if (!PILOT_KEYS.has(key) || typeof clientJson !== 'string') return json({ error: 'invalid payload' }, 400);
+  if (!SYNC_KEYS.has(key) || typeof clientJson !== 'string') return json({ error: 'invalid payload' }, 400);
 
   try {
     if (!env.DB) return json({ error: 'D1 binding missing' }, 500);
@@ -104,7 +118,7 @@ export async function onRequestPost(context) {
     await env.DB.prepare(
       'INSERT INTO kv (key, json, version, updated_at, client_id) VALUES (?, ?, ?, ?, ?) ' +
       'ON CONFLICT(key) DO UPDATE SET json=excluded.json, version=excluded.version, updated_at=excluded.updated_at, client_id=excluded.client_id'
-    ).bind(key, finalJson, nextVersion, ts, 'cscloudhub-pilot').run();
+    ).bind(key, finalJson, nextVersion, ts, 'cscloudhub-multi').run();
 
     return json({ key, json: finalJson, version: nextVersion, updatedAt: ts, merged: !!cur && baseVersion !== serverVersion });
   } catch (e) {
