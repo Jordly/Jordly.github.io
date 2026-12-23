@@ -488,6 +488,18 @@
   // 拦截 localStorage.setItem()
   localStorage.setItem = function(key, value) {
     _originalSetItem.call(localStorage, key, value);
+    // 登录态写入时：若此前因未登录判定离线，重新探测并恢复云同步（不改登录逻辑、不加可见反馈）
+    if (key === 'chanseen_auth' && _cloudOnline === false) {
+      log('检测到登录态写入，重新探测云端...');
+      _cloudOnline = null;
+      probeCloud().then(function(online) {
+        if (online) {
+          OFFLINE_MODE = false;
+          log('登录态就绪，云同步已恢复');
+          continueCloudSync();
+        }
+      });
+    }
     // 如果是关键数据且不是正在从云端加载，则触发自动保存
     if (!_cb_syncing && (
       key === 'chansee_projects' ||
