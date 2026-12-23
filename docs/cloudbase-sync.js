@@ -23,7 +23,16 @@
   var PROBE_TIMEOUT = 3000;   // 探测超时（毫秒），超时即判定不可达
   var _cloudOnline = null;    // null=尚未探测 / true=云端可达 / false=云端不可达
   var _pilotBase = { version: 0, json: null }; // 最近一次从云端读到的版本与内容
-  var _uploadBase = { version: 0, json: null }; // 本地数据对应的云端基线（供三路合并，绝不因后台读取而漂移）
+  var BASE_KEY = 'chansee_pilot_upload_base';
+  function loadUploadBase() {
+    try { var r = JSON.parse(localStorage.getItem(BASE_KEY) || 'null'); if (r && typeof r.version === 'number') return r; } catch (e) {}
+    return { version: 0, json: null };
+  }
+  var _uploadBase = loadUploadBase(); // 本地数据对应的云端基线（持久化，供三路合并，绝不因后台读取而漂移）
+  function setUploadBase(ver, json) {
+    _uploadBase = { version: ver || 0, json: json || null };
+    try { _originalSetItem.call(localStorage, BASE_KEY, JSON.stringify(_uploadBase)); } catch (e) {}
+  }
   var _pendingUpload = false; // 本地有尚未成功上云的编辑，后台加载不得覆盖
   function localHasPendingEdit() {
     if (_pendingUpload) return true;
@@ -164,7 +173,7 @@
             .then(function(r) {
               if (r.error) throw new Error(r.error);
               _pilotBase = { version: r.version || 0, json: r.json };
-              _uploadBase = { version: r.version || 0, json: r.json };
+              setUploadBase(r.version || 0, r.json);
               _pendingUpload = false;
               // 服务端三路合并后的最终结果可能与本地不同，同步回本地缓存（不触发再次上传）
               if (typeof r.json === 'string' && r.json !== JSON.stringify(data)) {
@@ -276,7 +285,7 @@
           // 本地存在未上云改动时，绝不用后台加载的云端数据覆盖本地
           if (!localHasPendingEdit()) {
             _originalSetItem.call(localStorage, 'chansee_projects', JSON.stringify(projects));
-            _uploadBase = { version: _pilotBase.version, json: JSON.stringify(projects) };
+            setUploadBase(_pilotBase.version, JSON.stringify(projects));
             _pendingUpload = false;
             log('已写入 localStorage: projects (' + projects.length + ' 条)');
           } else {
@@ -649,7 +658,7 @@
                 _cb_syncing = true;
                 try { _originalSetItem.call(localStorage, PILOT_KEY, raw); } catch (e) {}
                 _cb_syncing = false;
-                _uploadBase = { version: _pilotBase.version, json: raw };
+                setUploadBase(_pilotBase.version, raw);
                 _pendingUpload = false;
               }
             }
