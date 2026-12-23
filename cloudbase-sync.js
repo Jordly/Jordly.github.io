@@ -107,6 +107,22 @@
     }
   }
 
+  // 云端数据写入本地缓存后通知页面：只派发信号，是否重新渲染由页面决定
+  function notifyCloudUpdated(keys) {
+    try {
+      if (typeof window !== 'undefined' && window.dispatchEvent && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('chanseen:cloud-updated', { detail: { keys: keys } }));
+      }
+    } catch (e) {}
+  }
+
+  // 页面重新渲染期间临时关闭「写入即视为编辑」的拦截，避免渲染过程误触发上传
+  function withoutSync(fn) {
+    var prev = _cb_syncing;
+    _cb_syncing = true;
+    try { return fn(); } finally { _cb_syncing = prev; }
+  }
+
   // 用户已定「后台静默重试，不加任何可见反馈」，仅写日志
   function showStatus(text, type) {
     log(text + ' (' + type + ')');
@@ -299,6 +315,7 @@
       })).then(function(results) {
         var loaded = false;
         var failed = 0;
+        var updatedKeys = [];
         results.forEach(function(r) {
           if (r.error) { failed++; return; }
 
@@ -316,6 +333,9 @@
 
           // 注意：清空浏览器数据后系统会把默认演示数据写回本地，此时没有基线、也不会被标记为
           //「未上传改动」，于是云端数据会在这里正常覆盖回本地 —— 这就是「清空后自动恢复」的关键。
+          var prevLocal = null;
+          try { prevLocal = localStorage.getItem(r.ls); } catch (e) {}
+          if (prevLocal !== r.json) updatedKeys.push(r.ls);
           try { _originalSetItem.call(localStorage, r.ls, r.json); } catch (e) {}
           setBase(r.ls, r.version, r.json);
           _pendingKeys[r.ls] = false;
@@ -327,6 +347,7 @@
         log('云端加载完成，loaded=' + loaded + '，失败=' + failed);
         if (loaded) {
           showStatus('云端数据已同步 ✅', 'success');
+          if (updatedKeys.length > 0) notifyCloudUpdated(updatedKeys);
           resolve('loaded');
         } else if (failed === SYNC_KEYS.length) {
           showStatus('云端同步失败，数据仅保存在本地', 'error');
@@ -467,7 +488,9 @@
       loadAll().then(function(status) {
         if (callback) callback(status === 'loaded');
       });
-    }
+    },
+    // 供页面在重新渲染时包一层，渲染期间的本地写入不算用户编辑、不触发上传
+    withoutSync: withoutSync
   };
 
   // ===== 页面加载时自动同步 =====
@@ -525,6 +548,7 @@
               _cb_syncing = false;
               setBase(r.ls, r.version, r.json);
               _pendingKeys[r.ls] = false;
+              notifyCloudUpdated([r.ls]);
             }
           } else if (!isPending(r.ls)) {
             // 内容一致：仅同步基线版本，保持与云端版本对齐（便于服务端判断能否直写）

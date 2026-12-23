@@ -2688,6 +2688,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (currentModule !== mod) renderModule(mod);
     });
 
+    // 云端数据写入本地后：若页面已渲染且用户没在弹窗里，静默刷新当前板块显示（不清界面、不打扰编辑）
+    window.addEventListener('chanseen:cloud-updated', function() {
+      try {
+        if (!currentModule || typeof renderModule !== 'function') return;
+        var area = document.getElementById('module-content');
+        if (!area || !area.innerHTML.trim()) return;
+        var overlays = document.querySelectorAll('.modal-overlay');
+        for (var oi = 0; oi < overlays.length; oi++) {
+          if (overlays[oi].className.indexOf('hidden') === -1) return;
+        }
+        if (_moduleCache) _moduleCache[currentModule] = null;
+        var rerender = function() { renderModule(currentModule); };
+        if (window.CloudBaseSync && typeof window.CloudBaseSync.withoutSync === 'function') {
+          window.CloudBaseSync.withoutSync(rerender);
+        } else {
+          rerender();
+        }
+      } catch (e) {}
+    });
+
     // === 🚀 从 login.html 跳转过来时，直接信任登录凭证，不走 checkLogin 复杂逻辑 ===
     var _isFromLogin = window.location.search.indexOf('from=login') !== -1;
     if (_isFromLogin) {
