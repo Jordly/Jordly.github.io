@@ -22,7 +22,8 @@ function renderArchive(){
     <div class="module-actions" style="flex-wrap:wrap;gap:6px;align-items:center;">
 
       <!-- 搜索框 -->
-      <input type="text" id="archive-search" placeholder="🔍 搜索项目编号/名称/品牌..." 
+      <input type="text" id="archive-search" name="chanseen_archive_search_unique" placeholder="🔍 搜索项目编号/名称/品牌..." autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly
+        onfocus="this.removeAttribute('readonly')"
         style="flex:1;min-width:180px;padding:8px 12px;border-radius:8px;border:1px solid var(--c-border);font-size:13px;"
         oninput="debouncedArchiveSearch(this.value)">
 
