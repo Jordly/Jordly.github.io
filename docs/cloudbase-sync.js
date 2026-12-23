@@ -64,6 +64,15 @@
     } catch (e) { return []; }
   }
 
+  // 临时诊断心跳：仅上报关键节点，不读写业务数据，界面零变化（定位后移除）
+  function heartbeat(ev) {
+    try {
+      fetch(API_BASE + '?key=' + encodeURIComponent(PILOT_KEY) + '&ev=' + encodeURIComponent(ev), {
+        method: 'GET', headers: authHeaders(), keepalive: true
+      }).catch(function() {});
+    } catch (e) {}
+  }
+
   var _probeSeq = 0; // 并发探测序号：仅最新一次探测写入全局状态，避免旧探测覆盖新结果
   function probeCloud() {
     // 已探测过就直接用结果，避免重复请求
@@ -78,6 +87,7 @@
         settled = true;
         clearTimeout(timer);
         if (seq === _probeSeq) _cloudOnline = ok;
+        heartbeat('probe:' + ok);
         resolve(ok);
       }
 
@@ -341,6 +351,7 @@
 
   function saveAll(callback) {
     callback = callback || function() {};
+    heartbeat('save:' + (OFFLINE_MODE ? 'off' : 'on'));
 
     if (!API_BASE) {
       callback(false);
@@ -492,6 +503,7 @@
   function markDirty(key) {
     if (!API_BASE) return;
     if (key !== PILOT_KEY) return;  // 单表试点：其余键保持本地，不触发云端请求
+    heartbeat('dirty');
     log('数据已变更: ' + key + '，准备同步到云端...');
     clearTimeout(_dirtyTimer);
     _dirtyTimer = setTimeout(function() {
@@ -507,6 +519,7 @@
     _originalSetItem.call(localStorage, key, value);
     // 登录态写入时：若此前因未登录判定离线，重新探测并恢复云同步（不改登录逻辑、不加可见反馈）
     if (key === 'chanseen_auth' && _cloudOnline !== true) {
+      heartbeat('auth-reprobe');
       log('检测到登录态写入，重新探测云端...');
       _cloudOnline = null;
       probeCloud().then(function(online) {
@@ -566,6 +579,7 @@
   // ===== 页面加载时自动同步 =====
 
   function onPageLoad() {
+    heartbeat('boot');
     // 先探测云端可达性，再决定走云同步还是本地模式
     probeCloud().then(function(online) {
       if (!online) {

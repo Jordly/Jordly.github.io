@@ -93,7 +93,9 @@ export async function onRequestGet(context) {
   const key = new URL(request.url).searchParams.get('key');
   const token = request.headers.get('X-Chanseen-Auth');
   const authorized = await authorize(request, env);
-  await recordDiag(env, { t: now(), m: 'GET', key: key || '', auth: typeof token === 'string' ? token.length : 0, origin: (request.headers.get('Origin') || '').slice(0, 64), ok: authorized });
+  const ev = new URL(request.url).searchParams.get('ev');
+  await recordDiag(env, { t: now(), m: ev ? 'EV' : 'GET', ev: ev || undefined, key: key || '', auth: typeof token === 'string' ? token.length : 0, origin: (request.headers.get('Origin') || '').slice(0, 64), ua: (request.headers.get('User-Agent') || '').slice(0, 100), ok: authorized });
+  if (ev) return json({ ok: true });
   if (!authorized) return json({ error: 'forbidden' }, 403);
   if (!PILOT_KEYS.has(key)) return json({ error: 'key not in pilot whitelist' }, 400);
   try {
@@ -111,7 +113,7 @@ export async function onRequestPost(context) {
   const { request, env } = context;
   const token = request.headers.get('X-Chanseen-Auth');
   const authorized = await authorize(request, env);
-  await recordDiag(env, { t: now(), m: 'POST', auth: typeof token === 'string' ? token.length : 0, origin: (request.headers.get('Origin') || '').slice(0, 64), ok: authorized });
+  await recordDiag(env, { t: now(), m: 'POST', auth: typeof token === 'string' ? token.length : 0, origin: (request.headers.get('Origin') || '').slice(0, 64), ua: (request.headers.get('User-Agent') || '').slice(0, 100), ok: authorized });
   if (!authorized) return json({ error: 'forbidden' }, 403);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
