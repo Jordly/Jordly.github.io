@@ -22,9 +22,13 @@
 
   var PROBE_TIMEOUT = 3000;   // 探测超时（毫秒），超时即判定不可达
   var _cloudOnline = null;    // null=尚未探测 / true=云端可达 / false=云端不可达
-  var _pilotBase = { version: 0, json: null }; // 上次成功同步的基线，供三路合并使用
-  var _lastLocalEditAt = 0; // 最近一次本地项目编辑时间，防止后台加载把刚改的数据覆盖回去
-  function hasRecentLocalEdit() { return Date.now() - _lastLocalEditAt < 60000; }
+  var _pilotBase = { version: 0, json: null }; // 最近一次从云端读到的版本与内容
+  var _uploadBase = { version: 0, json: null }; // 本地数据对应的云端基线（供三路合并，绝不因后台读取而漂移）
+  // 本地相对已知基线存在未上云改动时，后台加载不得覆盖本地
+  function localHasPendingEdit() {
+    if (!_uploadBase.json) return false;
+    try { return (localStorage.getItem(PILOT_KEY) || '[]') !== _uploadBase.json; } catch (e) { return false; }
+  }
 
   var statusEl = null;
   var _cb_syncing = false;  // 防止加载数据时触发保存
@@ -150,8 +154,8 @@
             body: JSON.stringify({
               key: key,
               json: JSON.stringify(data),
-              baseVersion: _pilotBase.version,
-              baseJson: _pilotBase.json,
+              baseVersion: _uploadBase.version,
+              baseJson: _uploadBase.json,
               clientId: 'cscloudhub-pilot'
             })
           })
@@ -159,6 +163,13 @@
             .then(function(r) {
               if (r.error) throw new Error(r.error);
               _pilotBase = { version: r.version || 0, json: r.json };
+              _uploadBase = { version: r.version || 0, json: r.json };
+              // 服务端三路合并后的最终结果可能与本地不同，同步回本地缓存（不触发再次上传）
+              if (typeof r.json === 'string' && r.json !== JSON.stringify(data)) {
+                _cb_syncing = true;
+                try { _originalSetItem.call(localStorage, PILOT_KEY, r.json); } catch (e) {}
+                _cb_syncing = false;
+              }
               return { code: 0, data: parseJsonArray(r.json), version: r.version || 0, json: r.json };
             });
 
@@ -260,12 +271,13 @@
         var loaded = false;
 
         if (projects && projects.length > 0) {
-          // 本地刚发生编辑时，绝不用后台加载的云端旧数据覆盖本地（否则改动会丢失并回传旧数据）
-          if (!hasRecentLocalEdit()) {
+          // 本地存在未上云改动时，绝不用后台加载的云端数据覆盖本地
+          if (!localHasPendingEdit()) {
             _originalSetItem.call(localStorage, 'chansee_projects', JSON.stringify(projects));
+            _uploadBase = { version: _pilotBase.version, json: JSON.stringify(projects) };
             log('已写入 localStorage: projects (' + projects.length + ' 条)');
           } else {
-            log('本地刚有编辑，跳过云端 projects 覆盖，保留本地改动');
+            log('本地有未同步改动，跳过云端 projects 覆盖，保留本地改动');
           }
           loaded = true;
         }
@@ -527,7 +539,6 @@
   // 拦截 localStorage.setItem()
   localStorage.setItem = function(key, value) {
     _originalSetItem.call(localStorage, key, value);
-    if (key === PILOT_KEY && !_cb_syncing) _lastLocalEditAt = Date.now();
     // 登录态写入时：若此前因未登录判定离线，重新探测并恢复云同步（不改登录逻辑、不加可见反馈）
     if (key === 'chanseen_auth' && _cloudOnline !== true) {
       log('检测到登录态写入，重新探测云端...');
@@ -624,13 +635,14 @@
             var raw = _pilotBase.json;
             var local = localStorage.getItem('chansee_projects') || '[]';
             if (raw && raw !== local) {
-              if (hasRecentLocalEdit()) {
-                log('本地刚有编辑，跳过云端缓存覆盖，避免丢失未同步改动');
+              if (localHasPendingEdit()) {
+                log('本地有未同步改动，跳过云端缓存覆盖，避免丢失未上传编辑');
               } else {
                 log('检测到云端数据有更新，静默更新本地缓存（不刷新页面）');
                 _cb_syncing = true;
                 try { _originalSetItem.call(localStorage, PILOT_KEY, raw); } catch (e) {}
                 _cb_syncing = false;
+                _uploadBase = { version: _pilotBase.version, json: raw };
               }
             }
           }
