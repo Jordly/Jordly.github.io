@@ -8,7 +8,6 @@
  * ============================================================ */
 
 const PILOT_KEYS = new Set(['chansee_projects']);
-const DIAG_KEY = '__diag'; // 临时诊断键（不在前端白名单，定位后移除）
 const ID_CANDIDATES = ['id', 'ID', 'Id', '_id', 'uuid', 'code', '编号', '工号', 'key'];
 
 function json(res, status = 200) {
@@ -25,30 +24,6 @@ async function authorize(request, env) {
   if (origin && origin !== new URL(request.url).origin) return false;
   const token = request.headers.get('X-Chanseen-Auth');
   return typeof token === 'string' && token.length >= 8;
-}
-
-// 临时诊断：只记请求元信息，不记令牌内容与业务数据
-async function recordDiag(env, entry) {
-  try {
-    if (!env.DB) return;
-    const cur = await env.DB.prepare('SELECT json, version FROM kv WHERE key = ?').bind(DIAG_KEY).first();
-    let arr = [];
-    try { arr = JSON.parse((cur && cur.json) || '[]'); } catch (e) {}
-    if (!Array.isArray(arr)) arr = [];
-    arr.push(entry);
-    arr = arr.slice(-40);
-    await env.DB.prepare(
-      'INSERT INTO kv (key, json, version, updated_at, client_id) VALUES (?, ?, ?, ?, ?) ' +
-      'ON CONFLICT(key) DO UPDATE SET json=excluded.json, version=excluded.version, updated_at=excluded.updated_at, client_id=excluded.client_id'
-    ).bind(DIAG_KEY, JSON.stringify(arr), (cur ? cur.version : 0) + 1, now(), 'diag').run();
-  } catch (e) {}
-}
-async function readDiag(env) {
-  try {
-    const cur = await env.DB.prepare('SELECT json FROM kv WHERE key = ?').bind(DIAG_KEY).first();
-    const arr = JSON.parse((cur && cur.json) || '[]');
-    return Array.isArray(arr) ? arr.slice(-25) : [];
-  } catch (e) { return []; }
 }
 
 function idOf(row) {
@@ -90,20 +65,14 @@ function merge3(baseJson, clientJson, serverJson) {
 
 export async function onRequestGet(context) {
   const { request, env } = context;
+  if (!await authorize(request, env)) return json({ error: 'forbidden' }, 403);
   const key = new URL(request.url).searchParams.get('key');
-  const token = request.headers.get('X-Chanseen-Auth');
-  const authorized = await authorize(request, env);
-  const ev = new URL(request.url).searchParams.get('ev');
-  await recordDiag(env, { t: now(), m: ev ? 'EV' : 'GET', ev: ev || undefined, key: key || '', auth: typeof token === 'string' ? token.length : 0, origin: (request.headers.get('Origin') || '').slice(0, 64), ua: (request.headers.get('User-Agent') || '').slice(0, 100), ok: authorized });
-  if (ev) return json({ ok: true });
-  if (!authorized) return json({ error: 'forbidden' }, 403);
   if (!PILOT_KEYS.has(key)) return json({ error: 'key not in pilot whitelist' }, 400);
   try {
     if (!env.DB) return json({ error: 'D1 binding missing' }, 500);
     const row = await env.DB.prepare('SELECT json, version, updated_at FROM kv WHERE key = ?').bind(key).first();
-    const diag = await readDiag(env);
-    return json(row ? { key, json: row.json, version: row.version, updatedAt: row.updated_at, diag }
-                    : { key, json: null, version: 0, updatedAt: 0, diag });
+    return json(row ? { key, json: row.json, version: row.version, updatedAt: row.updated_at }
+                    : { key, json: null, version: 0, updatedAt: 0 });
   } catch (e) {
     return json({ error: 'db read failed' }, 500);
   }
@@ -111,10 +80,7 @@ export async function onRequestGet(context) {
 
 export async function onRequestPost(context) {
   const { request, env } = context;
-  const token = request.headers.get('X-Chanseen-Auth');
-  const authorized = await authorize(request, env);
-  await recordDiag(env, { t: now(), m: 'POST', auth: typeof token === 'string' ? token.length : 0, origin: (request.headers.get('Origin') || '').slice(0, 64), ua: (request.headers.get('User-Agent') || '').slice(0, 100), ok: authorized });
-  if (!authorized) return json({ error: 'forbidden' }, 403);
+  if (!await authorize(request, env)) return json({ error: 'forbidden' }, 403);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
   const { key, json: clientJson, baseVersion, baseJson } = body;
@@ -138,7 +104,6 @@ export async function onRequestPost(context) {
       'ON CONFLICT(key) DO UPDATE SET json=excluded.json, version=excluded.version, updated_at=excluded.updated_at, client_id=excluded.client_id'
     ).bind(key, finalJson, nextVersion, ts, 'cscloudhub-pilot').run();
 
-    await recordDiag(env, { t: ts, m: 'POST_OK', ver: nextVersion, bv: baseVersion, merged: !!cur && baseVersion !== serverVersion, rows: (finalJson.match(/\{/g) || []).length });
     return json({ key, json: finalJson, version: nextVersion, updatedAt: ts, merged: !!cur && baseVersion !== serverVersion });
   } catch (e) {
     return json({ error: 'db write failed' }, 500);
