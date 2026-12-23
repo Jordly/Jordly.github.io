@@ -23,6 +23,8 @@
   var PROBE_TIMEOUT = 3000;   // 探测超时（毫秒），超时即判定不可达
   var _cloudOnline = null;    // null=尚未探测 / true=云端可达 / false=云端不可达
   var _pilotBase = { version: 0, json: null }; // 上次成功同步的基线，供三路合并使用
+  var _lastLocalEditAt = 0; // 最近一次本地项目编辑时间，防止后台加载把刚改的数据覆盖回去
+  function hasRecentLocalEdit() { return Date.now() - _lastLocalEditAt < 60000; }
 
   var statusEl = null;
   var _cb_syncing = false;  // 防止加载数据时触发保存
@@ -258,9 +260,14 @@
         var loaded = false;
 
         if (projects && projects.length > 0) {
-          _originalSetItem.call(localStorage, 'chansee_projects', JSON.stringify(projects));
+          // 本地刚发生编辑时，绝不用后台加载的云端旧数据覆盖本地（否则改动会丢失并回传旧数据）
+          if (!hasRecentLocalEdit()) {
+            _originalSetItem.call(localStorage, 'chansee_projects', JSON.stringify(projects));
+            log('已写入 localStorage: projects (' + projects.length + ' 条)');
+          } else {
+            log('本地刚有编辑，跳过云端 projects 覆盖，保留本地改动');
+          }
           loaded = true;
-          log('已写入 localStorage: projects (' + projects.length + ' 条)');
         }
         if (users && users.length > 0) {
           _originalSetItem.call(localStorage, 'chansee_users', JSON.stringify(users));
@@ -520,6 +527,7 @@
   // 拦截 localStorage.setItem()
   localStorage.setItem = function(key, value) {
     _originalSetItem.call(localStorage, key, value);
+    if (key === PILOT_KEY && !_cb_syncing) _lastLocalEditAt = Date.now();
     // 登录态写入时：若此前因未登录判定离线，重新探测并恢复云同步（不改登录逻辑、不加可见反馈）
     if (key === 'chanseen_auth' && _cloudOnline !== true) {
       log('检测到登录态写入，重新探测云端...');
@@ -616,10 +624,14 @@
             var raw = _pilotBase.json;
             var local = localStorage.getItem('chansee_projects') || '[]';
             if (raw && raw !== local) {
-              log('检测到云端数据有更新，静默更新本地缓存（不刷新页面）');
-              _cb_syncing = true;
-              try { _originalSetItem.call(localStorage, PILOT_KEY, raw); } catch (e) {}
-              _cb_syncing = false;
+              if (hasRecentLocalEdit()) {
+                log('本地刚有编辑，跳过云端缓存覆盖，避免丢失未同步改动');
+              } else {
+                log('检测到云端数据有更新，静默更新本地缓存（不刷新页面）');
+                _cb_syncing = true;
+                try { _originalSetItem.call(localStorage, PILOT_KEY, raw); } catch (e) {}
+                _cb_syncing = false;
+              }
             }
           }
         }).catch(function() {});
