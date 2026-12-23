@@ -15,16 +15,15 @@
   // ============================================================
   var OFFLINE_MODE = false;   // 初始先假设在线，真实状态由 probeCloud() 探测决定
 
-  // 云端环境地址（环境 ID: cscloudhub-d0g983jba5ad192ca）
-  // 正确格式由 HTTP 访问服务路由决定：域名含 <环境ID>-<APPID>.ap-shanghai.app.tcloudbase.com，路径 /api 映射到云函数 csCloudHubAPI
-  // ⚠️ 2026-11-25 实测：路由配置正常，但云函数（Type=HTTP / Nodejs16.13）在网关转发时报 FUNCTIONS_PARAM_INVALID，
-  //    需将该函数重建为标准事件函数（建议 Nodejs18）后才可连通。地址保持不变，函数修好后此处无需再改。
-  var API_BASE = 'https://cscloudhub-d0g983jba5ad192ca-1440977102.ap-shanghai.app.tcloudbase.com/api';
+  // 单表试点：同源 Cloudflare Pages Function + D1（2026-12-23）
+  // 同源请求，无跨域、前端无任何密钥；未绑定 D1 时探测失败自动降级本地，界面零变化。
+  var API_BASE = '/api/data';
+  var PILOT_KEY = 'chansee_projects';
 
   var PROBE_TIMEOUT = 3000;   // 探测超时（毫秒），超时即判定不可达
   var _cloudOnline = null;    // null=尚未探测 / true=云端可达 / false=云端不可达
+  var _pilotBase = { version: 0, json: null }; // 上次成功同步的基线，供三路合并使用
 
-  var AUTH_TOKEN = 'cscloudhub-2026-secret-key';
   var statusEl = null;
   var _cb_syncing = false;  // 防止加载数据时触发保存
   var _dirtyTimer = null;   // 防抖定时器
@@ -42,43 +41,28 @@
     }
   }
 
+  // 单表试点：用户已定「后台静默重试，不加任何可见反馈」，仅写日志
   function showStatus(text, type) {
-    if (!statusEl) {
-      statusEl = document.createElement('div');
-      statusEl.id = 'cloudbase-status';
-      statusEl.style.cssText = 'position:fixed;top:50px;right:16px;z-index:9999;' +
-        'padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;' +
-        'display:flex;align-items:center;gap:6px;' +
-        'box-shadow:0 2px 8px rgba(0,0,0,0.12);transition:all 0.3s;pointer-events:none;';
-      document.body.appendChild(statusEl);
-    }
-
-    var icon = '☁️';
-    var bg = '#f0fdf4';
-    var color = '#16a34a';
-
-    if (type === 'loading') { icon = '⏳'; bg = '#f0f9ff'; color = '#0369a1'; }
-    else if (type === 'error') { icon = '⚠️'; bg = '#fef2f2'; color = '#dc2626'; }
-    else if (type === 'offline') { icon = '🔴'; bg = '#fefce8'; color = '#d97706'; }
-
-    statusEl.innerHTML = icon + ' <span>' + text + '</span>';
-    statusEl.style.background = bg;
-    statusEl.style.color = color;
-    statusEl.style.display = 'flex';
-    statusEl.style.opacity = '1';
-
-    clearTimeout(statusEl._hideTimer);
-    if (type !== 'loading') {
-      statusEl._hideTimer = setTimeout(function() {
-        statusEl.style.opacity = '0';
-        setTimeout(function() {
-          if (statusEl.style.opacity === '0') statusEl.style.display = 'none';
-        }, 300);
-      }, 4000);
-    }
+    log(text + ' (' + type + ')');
   }
 
   // ===== 云端可达性探测（决定走云同步还是本地模式） =====
+
+  // 沿用现有前端登录态令牌（方案 A：只做存在与格式核对，不改登录逻辑与界面）
+  function authHeaders() {
+    var h = { 'Content-Type': 'application/json' };
+    try {
+      var token = localStorage.getItem('chanseen_auth');
+      if (typeof token === 'string' && token.length >= 8) h['X-Chanseen-Auth'] = token;
+    } catch (e) {}
+    return h;
+  }
+  function parseJsonArray(raw) {
+    try {
+      var v = JSON.parse(raw);
+      return Array.isArray(v) ? v : [];
+    } catch (e) { return []; }
+  }
 
   function probeCloud() {
     // 已探测过就直接用结果，避免重复请求
@@ -102,18 +86,15 @@
       }, PROBE_TIMEOUT);
 
       try {
-        fetch(API_BASE, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'load', collection: 'goals', data: null, token: AUTH_TOKEN })
+        fetch(API_BASE + '?key=' + encodeURIComponent(PILOT_KEY), {
+          method: 'GET',
+          headers: authHeaders()
         }).then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
         }).then(function(r) {
-          // 云函数正常响应形如 { code: 0, data: [...] }，code 是数字
-          // 网关报错（如 INVALID_PATH / FUNCTIONS_PARAM_INVALID）时 code 是字符串，
-          // 据此区分"函数真的活着"和"路由没配好"
-          var ok = !!(r && typeof r.code === 'number');
-          log('云端探测' + (ok ? '成功，启用云同步' : '失败（返回非云函数响应），转本地模式'));
+          var ok = !!(r && typeof r.version === 'number' && !r.error);
+          log('云端探测' + (ok ? '成功，启用单表试点' : '失败，转本地模式'));
           finish(ok);
         }).catch(function(e) {
           log('云端探测请求失败，转本地模式:', e && e.message);
@@ -126,47 +107,45 @@
     });
   }
 
-  // ===== HTTP 请求 =====
+  // ===== HTTP 请求（保留原有 action/collection 形状，上层调用零改动）=====
 
   function cloudRequest(action, collection, data, retryCount) {
     retryCount = retryCount || 0;
-
     return new Promise(function(resolve, reject) {
-      if (!API_BASE) {
-        log('API_BASE 未配置，跳过 HTTP 请求');
-        resolve({ code: -1, message: 'API_BASE 未配置' });
-        return;
-      }
+      if (!API_BASE) { resolve({ code: -1, message: 'API_BASE 未配置' }); return; }
+      // 单表试点：仅 projects 走云端，其余集合原样留在本机，零请求
+      if (collection !== 'projects') { resolve({ code: 0, data: [] }); return; }
 
-      var body = JSON.stringify({
-        action: action,
-        collection: collection,
-        data: data,
-        token: AUTH_TOKEN
-      });
+      var key = PILOT_KEY;
+      var p = action === 'load'
+        ? fetch(API_BASE + '?key=' + encodeURIComponent(key), { method: 'GET', headers: authHeaders() })
+            .then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+            .then(function(r) {
+              if (r.error) throw new Error(r.error);
+              _pilotBase = { version: r.version || 0, json: r.json };
+              return { code: 0, data: parseJsonArray(r.json), version: r.version || 0, json: r.json };
+            })
+        : fetch(API_BASE, {
+            method: 'POST',
+            headers: authHeaders(),
+            body: JSON.stringify({
+              key: key,
+              json: JSON.stringify(data),
+              baseVersion: _pilotBase.version,
+              baseJson: _pilotBase.json,
+              clientId: 'cscloudhub-pilot'
+            })
+          })
+            .then(function(res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+            .then(function(r) {
+              if (r.error) throw new Error(r.error);
+              _pilotBase = { version: r.version || 0, json: r.json };
+              return { code: 0, data: parseJsonArray(r.json), version: r.version || 0, json: r.json };
+            });
 
-      log('HTTP 请求: ' + action + ' ' + collection + ' (尝试 ' + (retryCount + 1) + '/3)');
-
-      fetch(API_BASE, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: body
-      }).then(function(res) {
-        return res.json();
-      }).then(function(result) {
-        log('HTTP 响应:', result);
-        if (result.code === 0) {
-          resolve(result);
-        } else {
-          // 业务错误，重试
-          if (retryCount < 2) {
-            setTimeout(function() {
-              cloudRequest(action, collection, data, retryCount + 1).then(resolve).catch(reject);
-            }, 1500);
-          } else {
-            resolve(result);  // 重试3次后返回错误
-          }
-        }
+      p.then(function(result) {
+        log('HTTP 响应: ' + action + ' ' + collection + ' v' + result.version);
+        resolve(result);
       }).catch(function(err) {
         log('HTTP 请求异常 (' + (retryCount + 1) + '/3): ' + err.message);
         if (retryCount < 2) {
@@ -262,51 +241,51 @@
         var loaded = false;
 
         if (projects && projects.length > 0) {
-          localStorage.setItem('chansee_projects', JSON.stringify(projects));
+          _originalSetItem.call(localStorage, 'chansee_projects', JSON.stringify(projects));
           loaded = true;
           log('已写入 localStorage: projects (' + projects.length + ' 条)');
         }
         if (users && users.length > 0) {
-          localStorage.setItem('chansee_users', JSON.stringify(users));
+          _originalSetItem.call(localStorage, 'chansee_users', JSON.stringify(users));
           loaded = true;
           log('已写入 localStorage: users (' + users.length + ' 条)');
         }
         if (goals && goals.length > 0) {
-          localStorage.setItem('chansee_goals', JSON.stringify(goals));
+          _originalSetItem.call(localStorage, 'chansee_goals', JSON.stringify(goals));
           loaded = true;
           log('已写入 localStorage: goals (' + goals.length + ' 条)');
         }
         if (assess && assess.length > 0) {
-          localStorage.setItem('chansee_assessments', JSON.stringify(assess));
+          _originalSetItem.call(localStorage, 'chansee_assessments', JSON.stringify(assess));
           loaded = true;
           log('已写入 localStorage: assess (' + assess.length + ' 条)');
         }
         if (knowledge && knowledge.length > 0) {
-          localStorage.setItem('chansee_knowledge', JSON.stringify(knowledge));
+          _originalSetItem.call(localStorage, 'chansee_knowledge', JSON.stringify(knowledge));
           loaded = true;
           log('已写入 localStorage: knowledge (' + knowledge.length + ' 条)');
         }
         if (risks && risks.length > 0) {
-          localStorage.setItem('chansee_risk_alerts', JSON.stringify(risks));
+          _originalSetItem.call(localStorage, 'chansee_risk_alerts', JSON.stringify(risks));
           loaded = true;
           log('已写入 localStorage: risk_alerts (' + risks.length + ' 条)');
         }
         if (loginLogs && loginLogs.length > 0) {
-          localStorage.setItem('chansee_login_logs', JSON.stringify(loginLogs));
+          _originalSetItem.call(localStorage, 'chansee_login_logs', JSON.stringify(loginLogs));
           loaded = true;
           log('已写入 localStorage: login_logs (' + loginLogs.length + ' 条)');
         }
         if (specialEventPlans && specialEventPlans.length > 0) {
-          localStorage.setItem('chansee_special_event_plans', JSON.stringify(specialEventPlans));
+          _originalSetItem.call(localStorage, 'chansee_special_event_plans', JSON.stringify(specialEventPlans));
           loaded = true;
           log('已写入 localStorage: special_event_plans (' + specialEventPlans.length + ' 条)');
         }
         // 人机协同驾驶舱偏好数据（一个云端集合合并存 3 个本机键）
         if (aiCollabPref && aiCollabPref.length > 0 && aiCollabPref[0]) {
           var acp = aiCollabPref[0];
-          if (acp.cards) { try { localStorage.setItem('chansee_ai_collab_cards', JSON.stringify(acp.cards)); } catch(e) {} }
-          if (acp.usage) { try { localStorage.setItem('chansee_ai_collab_usage', JSON.stringify(acp.usage)); } catch(e) {} }
-          if (acp.actions) { try { localStorage.setItem('chansee_ai_collab_actions', JSON.stringify(acp.actions)); } catch(e) {} }
+          if (acp.cards) { try { _originalSetItem.call(localStorage, 'chansee_ai_collab_cards', JSON.stringify(acp.cards)); } catch(e) {} }
+          if (acp.usage) { try { _originalSetItem.call(localStorage, 'chansee_ai_collab_usage', JSON.stringify(acp.usage)); } catch(e) {} }
+          if (acp.actions) { try { _originalSetItem.call(localStorage, 'chansee_ai_collab_actions', JSON.stringify(acp.actions)); } catch(e) {} }
           loaded = true;
           log('已写入 localStorage: ai_collab（人机协同驾驶舱偏好数据）');
         }
@@ -495,6 +474,7 @@
   // 标记数据已变更（防抖，2秒后自动保存）
   function markDirty(key) {
     if (OFFLINE_MODE || !API_BASE) return;
+    if (key !== PILOT_KEY) return;  // 单表试点：其余键保持本地，不触发云端请求
     log('数据已变更: ' + key + '，准备同步到云端...');
     clearTimeout(_dirtyTimer);
     _dirtyTimer = setTimeout(function() {
@@ -582,26 +562,20 @@
       try { hasUsers = !!(JSON.parse(localStorage.getItem('chansee_users') || '[]')).length; } catch(e) {}
       try { hasProjects = !!(JSON.parse(localStorage.getItem('chansee_projects') || '[]')).length; } catch(e) {}
 
-      if (!hasUsers || !hasProjects) {
-        log('检测到本地数据丢失（users:' + hasUsers + ', projects:' + hasProjects + '），从云端恢复...');
-        loadAll().then(function() {
-          log('数据恢复完成');
-          showStatus('数据已从云端恢复 ✅', 'success');
-        });
+      if (!hasProjects) {
+        log('检测到本地项目数据丢失，从云端静默恢复...');
+        loadAll().then(function() { log('数据恢复完成'); });
       } else {
-        // 后台检查云端是否有更新（静默检查，不刷新页面）
+        // 后台检查云端是否有更新（静默检查，不刷新页面、不弹提示）
         loadOne('projects').then(function(data) {
           if (data && data.length > 0) {
-            var local = [];
-            try { local = JSON.parse(localStorage.getItem('chansee_projects') || '[]'); } catch(e) {}
-            if (JSON.stringify(data) !== JSON.stringify(local)) {
-              log('检测到云端数据有更新，正在后台同步...');
-              loadAll().then(function(ok) {
-                if (ok) {
-                  showStatus('云端数据已更新，正在刷新...', 'loading');
-                  setTimeout(function() { location.reload(); }, 800);
-                }
-              });
+            var raw = _pilotBase.json;
+            var local = localStorage.getItem('chansee_projects') || '[]';
+            if (raw && raw !== local) {
+              log('检测到云端数据有更新，静默更新本地缓存（不刷新页面）');
+              _cb_syncing = true;
+              try { _originalSetItem.call(localStorage, PILOT_KEY, raw); } catch (e) {}
+              _cb_syncing = false;
             }
           }
         }).catch(function() {});
@@ -609,22 +583,14 @@
       return;
     }
 
-    showStatus('正在连接云端...', 'loading');
-
     loadAll().then(function(status) {
       if (status === 'loaded') {
-        // ✅ 成功加载数据，设置标志并刷新
         sessionStorage.setItem('cb_loaded', '1');
-        showStatus('数据已同步，正在刷新...', 'loading');
-        setTimeout(function() {
-          location.reload();
-        }, 1200);
+        log('云端数据已静默同步，不刷新页面');
       } else if (status === 'empty') {
-        // 云端暂无数据，这是正常的（如新环境或清理数据后），不显示错误
-        log('云端暂无数据，跳过刷新');
+        log('云端暂无数据，保持本地缓存');
       } else {
-        // ❌ 真正的请求失败，不设置标志，下次刷新会重试
-        log('云端加载失败，未设置 cb_loaded 标志，下次将重试');
+        log('云端加载失败，下次访问将自动重试');
       }
     });
   }
