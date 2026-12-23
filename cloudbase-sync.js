@@ -52,8 +52,23 @@
   function authHeaders() {
     var h = { 'Content-Type': 'application/json' };
     try {
-      var token = localStorage.getItem('chanseen_auth');
-      if (typeof token === 'string' && token.length >= 8) h['X-Chanseen-Auth'] = token;
+      var raw = localStorage.getItem('chanseen_auth');
+      if (typeof raw !== 'string' || raw.length < 8) return h;
+      // HTTP 请求头只允许 ISO-8859-1 字符；登录态 JSON 含中文时直接塞进请求头会抛异常，
+      // 导致所有 fetch 在发出前就失败。这里只提取纯 ASCII 令牌，必要时做 ASCII 安全编码。
+      var token = '';
+      try {
+        var auth = JSON.parse(raw);
+        if (auth && typeof auth.token === 'string') token = auth.token;
+      } catch (e) {}
+      if (!/^[\x20-\x7E]{8,}$/.test(token)) {
+        try {
+          token = 'cs_' + btoa(unescape(encodeURIComponent(raw))).slice(0, 64);
+        } catch (e2) {
+          token = raw.replace(/[^\x20-\x7E]/g, '');
+        }
+      }
+      if (/^[\x20-\x7E]{8,}$/.test(token)) h['X-Chanseen-Auth'] = token;
     } catch (e) {}
     return h;
   }
