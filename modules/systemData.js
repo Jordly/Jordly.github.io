@@ -57,7 +57,7 @@ function _refreshAiCollabTable(){
 
 var SYSTEM_DATA_TABLES = {
   projects: {
-    label: '\u{1F4CB} 项目基础档案表',
+    label: '项目基础档案表',
     desc: '所有项目的完整档案数据，包含编号、名称、品牌、品类、类型、职场、负责人、状态、健康度、营收与利润等核心字段。项目总览看板、服务与进度追踪、成本与利润管理等页面均依赖此表。',
     data: PROJECTS,
     fields: [
@@ -80,7 +80,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   operations: {
-    label: '\u{1F4C8} 服务与进度追踪表',
+    label: '服务与进度追踪表',
     desc: '各项目的运营数据，包含工单量、转化数、客单价、满意度、响应时效、处理时长等指标。服务与进度追踪页面依赖此表。',
     data: OPERATIONS,
     fields: [
@@ -99,7 +99,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   risk: {
-    label: '\u{26A0}\uFE0F 项目风险预警池表（聚合）',
+    label: '项目风险预警池表（聚合）',
     desc: '由"项目风险预警池"实时聚合生成，数据来源于项目档案(健康分/利润率/SLA目标)与运营数据(响应时长/满意度)。本表为只读视图，不可直接编辑——如需处置风险请在风险预警池页面操作，修改项目档案或运营数据后点"刷新"即自动更新。',
     data: typeof RISK_ALERTS !== 'undefined' ? RISK_ALERTS : [],
     readOnly: true,
@@ -114,7 +114,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   issues: {
-    label: '\u{1F9F0} 问题处理与改善表',
+    label: '问题处理与改善表',
     desc: '问题与课题的统一登记、跟踪、闭环记录，包含问题(整改/客诉等)和课题(流程优化/调研诊断/销售提升/服务升级等)。问题处理与改善页面依赖此表。',
     data: ISSUES,
     fields: [
@@ -135,7 +135,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   knowledge: {
-    label: '\u{1F4DA} 核心知识能量池表',
+    label: '核心知识能量池表',
     desc: '管理者通用技能知识库，包含成本控制、效率提升、团队管理等。核心知识能量池页面依赖此表，两处数据实时同步。',
     data: typeof KNOWLEDGE !== 'undefined' ? KNOWLEDGE : [],
     fields: [
@@ -154,7 +154,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   handovers: {
-    label: '\u{23F3} 项目交接管理表',
+    label: '项目交接管理表',
     desc: '项目PM交接的历史记录，包含交接人、日期、完成状态等。项目交接管理页面依赖此表。',
     data: typeof HANDOVERS !== 'undefined' ? HANDOVERS : [],
     fields: [
@@ -174,7 +174,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   kpi: {
-    label: '\u{1F4CA} 项目总览看板表',
+    label: '项目总览看板表',
     desc: '项目月度KPI数据，包含销售额、成本、费效比、目标达成率等。项目总览看板、项目交接管理、个人基础设置等页面依赖此表。',
     data: typeof KPI_HISTORY !== 'undefined' ? KPI_HISTORY : [],
     fields: [
@@ -187,7 +187,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   personnel: {
-    label: '\u{1F465} 人员综合数据表',
+    label: '人员综合数据表',
     desc: '客服人员绩效、组别负荷比、工作量统计、人员配置的综合视图。客服绩效看板、服务与进度追踪等页面依赖此表。',
     data: typeof AGENT_PERFORMANCE !== 'undefined' ? AGENT_PERFORMANCE : [],
     fields: [],
@@ -195,7 +195,7 @@ var SYSTEM_DATA_TABLES = {
     subTables: ['agent', 'group', 'workload', 'staff']
   },
   personnelMaster: {
-    label: '\u{1F464} 人才盘点花名册表',
+    label: '人才盘点花名册表',
     desc: '客服人员基础档案权威源（姓名/工号/组别/职场/岗位/职级/职位等级/性别/出生年月/学历/毕业院校/状态/入职日/直属上级），由钉钉组织架构导出经「人才盘点花名册」导入维护。人才盘点花名册单向读取此表基础名单，职业事件与盘点评分独立存于花名册，不回写本表。',
     data: [],
     readOnly: true,
@@ -217,7 +217,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   sysconfig: {
-    label: '\u{1F512} 系统配置表',
+    label: '系统配置表',
     desc: '用户账号、数据权限配置、登录记录。登录认证、系统权限管理、系统用户管理均依赖此表。',
     data: typeof USERS !== 'undefined' ? USERS : [],
     fields: [],
@@ -225,7 +225,7 @@ var SYSTEM_DATA_TABLES = {
     subTables: ['users', 'permissions', 'loginlogs']
   },
   changelog: {
-    label: '\u{1F573} 操作日志表',
+    label: '操作日志表',
     desc: '所有数据修改的审计记录（系统自动维护，仅可查看）。记录谁在何时修改了哪条数据的哪个字段。',
     data: (function(){ try { var d = JSON.parse(localStorage.getItem('chansee_data_change_log')||'[]'); return Array.isArray(d) ? d : []; } catch(e){ return []; } })(),
     fields: [
@@ -239,7 +239,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   assessments: {
-    label: '\u{1F4CA} 项目适配度评估表',
+    label: '项目适配度评估表',
     desc: '项目适配度与人员能力评估数据，包含定量得分、定性得分、管理等级、匹配度等。项目适配度评估页面依赖此表。在数据管理中台中可新增、编辑、删除、导入、导出评估记录，所有修改会实时同步到评估页面。',
     data: ASSESSMENTS,
     fields: [
@@ -267,7 +267,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   satisfaction: {
-    label: '\u{1F4AF} 项目服务评定表',
+    label: '项目服务评定表',
     desc: '项目服务评定与满意度评估数据，包含项目方感受（综合/业务/专业/执行/汇报/风控/沟通）与上级评定。项目服务评定页面依赖此表。在数据管理中台中可新增、编辑、删除、导入、导出，所有修改实时同步到服务评定页面。',
     data: SATISFACTION_DATA,
     fields: [
@@ -294,7 +294,7 @@ var SYSTEM_DATA_TABLES = {
   },
   // ===== 新增数据源（补全所有模块的数据挂载）=====
   goals: {
-    label: '\u{1F3AF} 目标与权责管理表',
+    label: '目标与权责管理表',
     desc: '项目目标与权责数据，包含业务指标、分摊成本、问题改善、课题推进等目标。目标与权责管理页面依赖此表，数据双向实时同步。',
     data: typeof GOALS !== 'undefined' ? GOALS : [],
     fields: [
@@ -310,7 +310,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   agent_performance: {
-    label: '\u{1F4C8} 客服绩效看板表',
+    label: '客服绩效看板表',
     desc: '各坐席月度绩效数据，包含销售额、转化率、首次解决率、CSAT等。客服绩效看板页面依赖此表，数据双向实时同步。',
     data: typeof AGENT_PERFORMANCE !== 'undefined' ? AGENT_PERFORMANCE : [],
     fields: [
@@ -326,7 +326,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   staff_config: {
-    label: '\u{1F465} 客服人员配置表',
+    label: '客服人员配置表',
     desc: '客服人员岗位配置数据，包含角色、人数、占比、工作地点等。服务与进度追踪页面依赖此表。',
     data: typeof STAFF_CONFIG !== 'undefined' ? STAFF_CONFIG : [],
     fields: [
@@ -340,7 +340,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   workload_data: {
-    label: '\u{1F4CA} 客服工作量统计表',
+    label: '客服工作量统计表',
     desc: '客服工作量统计数据，包含工单类型、数量、占比等。服务与进度追踪页面依赖此表。',
     data: typeof WORKLOAD_DATA !== 'undefined' ? WORKLOAD_DATA : [],
     fields: [
@@ -354,7 +354,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   performance_weights: {
-    label: '\u{2696}\uFE0F 绩效权重配置表',
+    label: '绩效权重配置表',
     desc: '绩效考核权重配置，定义不同维度的评分占比。绩效评估与看板页面依赖此配置。',
     data: typeof PERFORMANCE_WEIGHTS !== 'undefined' ? PERFORMANCE_WEIGHTS : {},
     fields: [
@@ -364,7 +364,7 @@ var SYSTEM_DATA_TABLES = {
     isKvTable: true
   },
   group_load_ratio: {
-    label: '\u{1F4CA} 团队负荷比表',
+    label: '团队负荷比表',
     desc: '客服团队组别负荷比数据，辅助资源分配与绩效评估。',
     data: typeof GROUP_LOAD_RATIO !== 'undefined' ? GROUP_LOAD_RATIO : [],
     fields: [
@@ -375,12 +375,12 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   event_plans: {
-    label: '\u{2728} 特殊活动预案表',
+    label: '特殊活动预案表',
     desc: '特殊活动预案的登记与审批记录，包含预案名称、活动类型、起止时间、负责人、对接人与审批状态。特殊活动预案页面依赖此表，本表为只读视图——请前往特殊活动预案页面维护。',
     data: [],
     readOnly: true,
     viewOnly: true,
-    jumpTo: {mod:'eventPlan', label:'\u{2728} 去特殊活动预案维护'},
+    jumpTo: {mod:'eventPlan', label:'去特殊活动预案维护'},
     fields: [
       {key:'id', label:'编号', type:'text'},
       {key:'name', label:'预案名称', type:'text'},
@@ -395,12 +395,12 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   roster_review: {
-    label: '\u{1F5D2} 花名册盘点数据表',
+    label: '花名册盘点数据表',
     desc: '人才盘点花名册的盘点评分与职业事件记录，包含人才标签、梯队层级、岗位匹配度、KPI目标、荣誉与职业事件。人才盘点花名册页面依赖此表，本表为只读视图——请前往人才盘点花名册页面维护。',
     data: [],
     readOnly: true,
     viewOnly: true,
-    jumpTo: {mod:'roster', label:'\u{1F464} 去人才盘点花名册维护'},
+    jumpTo: {mod:'roster', label:'去人才盘点花名册维护'},
     fields: [
       {key:'empId', label:'工号', type:'text'},
       {key:'tags', label:'人才标签', type:'text'},
@@ -414,7 +414,7 @@ var SYSTEM_DATA_TABLES = {
     ]
   },
   ai_collab: {
-    label: '\u{1F916} 人机协同驾驶舱表',
+    label: '人机协同驾驶舱表',
     desc: '人机协同驾驶舱的偏好数据：22个场景推进状态（点灯）、真实调用计数、召唤/安装/连接标记。云端以 ai_collab 集合同步保存。',
     data: _aiCollabRows(),
     fields: [
@@ -446,11 +446,11 @@ var _SD_LS_MAP = {
 
 // ===== 数据表分组配置（用于目录分类展示）=====
 var _SD_GROUPS = [
-  {key:'项目运营', icon:'\U0001F5C2\uFE0F', desc:'项目与经营数据', tables:['kpi','projects','goals','operations','staff_config','workload_data']},
-  {key:'质量与风控', icon:'\U0001F6E1\uFE0F', desc:'质量、风险与评估数据', tables:['issues','risk','event_plans','assessments']},
-  {key:'团队与绩效', icon:'\U0001F465', desc:'团队、绩效与知识数据', tables:['agent_performance','performance_weights','group_load_ratio','personnel','satisfaction','handovers','personnelMaster','roster_review','knowledge']},
-  {key:'数智协同中心', icon:'\U0001F9E0', desc:'人机协同驾驶舱数据', tables:['ai_collab']},
-  {key:'系统设置', icon:'\U0001F399\uFE0F', desc:'系统与审计数据', tables:['sysconfig','changelog']}
+  {key:'项目运营', icon:'', desc:'项目与经营数据', tables:['kpi','projects','goals','operations','staff_config','workload_data']},
+  {key:'质量与风控', icon:'', desc:'质量、风险与评估数据', tables:['issues','risk','event_plans','assessments']},
+  {key:'团队与绩效', icon:'', desc:'团队、绩效与知识数据', tables:['agent_performance','performance_weights','group_load_ratio','personnel','satisfaction','handovers','personnelMaster','roster_review','knowledge']},
+  {key:'数智协同中心', icon:'', desc:'人机协同驾驶舱数据', tables:['ai_collab']},
+  {key:'系统设置', icon:'', desc:'系统与审计数据', tables:['sysconfig','changelog']}
 ];
 // 表→分组反向映射
 var _SD_TABLE_GROUP = {};
@@ -458,27 +458,27 @@ for(var _sgi=0;_sgi<_SD_GROUPS.length;_sgi++){var _sg=_SD_GROUPS[_sgi];for(var _
 
 // ===== 关联页面映射（卡片上的快捷跳转标签）=====
 var _SD_RELATED_PAGES = {
-  kpi: [{label:'\U0001F4CA 项目总览看板',mod:'dashboard'},{label:'\U0001F4B0 成本与利润管理',mod:'cost'}],
-  projects: [{label:'\U0001F4CA 项目总览看板',mod:'dashboard'},{label:'\U0001F4CB 项目基础档案',mod:'archive'},{label:'\U0001F4C8 服务与进度追踪',mod:'operation'}],
-  operations: [{label:'\U0001F4C8 服务与进度追踪',mod:'operation'},{label:'\U0001F3AF 目标与权责管理',mod:'target'}],
-  goals: [{label:'\U0001F3AF 目标与权责管理',mod:'target'}],
-  issues: [{label:'\U0001F41B 问题处理与改善',mod:'issue'}],
-  risk: [{label:'\u26A0\uFE0F 项目风险预警池',mod:'risk'}],
-  event_plans: [{label:'\u2728 特殊活动预案',mod:'eventPlan'}],
-  assessments: [{label:'\U0001F4D0 项目适配度评估',mod:'assessment'}],
-  satisfaction: [{label:'\U0001F4AF 项目服务评定',mod:'satisfaction'}],
-  handovers: [{label:'\U0001F504 项目交接管理',mod:'handover'}],
-  knowledge: [{label:'\U0001F4DA 核心知识能量池',mod:'knowledge'}],
-  agent_performance: [{label:'\U0001F4CA 客服绩效看板',mod:'performance'}],
-  performance_weights: [{label:'\U0001F4CA 客服绩效看板',mod:'performance'}],
-  group_load_ratio: [{label:'\U0001F4CA 客服绩效看板',mod:'performance'}],
-  staff_config: [{label:'\U0001F4C8 服务与进度追踪',mod:'operation'},{label:'\U0001F4CA 项目总览看板',mod:'dashboard'}],
-  workload_data: [{label:'\U0001F4C8 服务与进度追踪',mod:'operation'}],
-  personnel: [{label:'\U0001F4CA 客服绩效看板',mod:'performance'},{label:'\U0001F4C8 服务与进度追踪',mod:'operation'}],
-  personnelMaster: [{label:'\U0001F464 人才盘点花名册',mod:'roster'}],
-  roster_review: [{label:'\U0001F464 人才盘点花名册',mod:'roster'}],
-  ai_collab: [{label:'\U0001F916 人机协同驾驶舱',mod:'aiCollab'}],
-  sysconfig: [{label:'\U0001F465 系统用户管理',mod:'notifications'},{label:'\U0001F510 系统权限管理',mod:'permissions'}],
+  kpi: [{label:'项目总览看板',mod:'dashboard'},{label:'成本与利润管理',mod:'cost'}],
+  projects: [{label:'项目总览看板',mod:'dashboard'},{label:'项目基础档案',mod:'archive'},{label:'服务与进度追踪',mod:'operation'}],
+  operations: [{label:'服务与进度追踪',mod:'operation'},{label:'目标与权责管理',mod:'target'}],
+  goals: [{label:'目标与权责管理',mod:'target'}],
+  issues: [{label:'问题处理与改善',mod:'issue'}],
+  risk: [{label:'项目风险预警池',mod:'risk'}],
+  event_plans: [{label:'特殊活动预案',mod:'eventPlan'}],
+  assessments: [{label:'项目适配度评估',mod:'assessment'}],
+  satisfaction: [{label:'项目服务评定',mod:'satisfaction'}],
+  handovers: [{label:'项目交接管理',mod:'handover'}],
+  knowledge: [{label:'核心知识能量池',mod:'knowledge'}],
+  agent_performance: [{label:'客服绩效看板',mod:'performance'}],
+  performance_weights: [{label:'客服绩效看板',mod:'performance'}],
+  group_load_ratio: [{label:'客服绩效看板',mod:'performance'}],
+  staff_config: [{label:'服务与进度追踪',mod:'operation'},{label:'项目总览看板',mod:'dashboard'}],
+  workload_data: [{label:'服务与进度追踪',mod:'operation'}],
+  personnel: [{label:'客服绩效看板',mod:'performance'},{label:'服务与进度追踪',mod:'operation'}],
+  personnelMaster: [{label:'人才盘点花名册',mod:'roster'}],
+  roster_review: [{label:'人才盘点花名册',mod:'roster'}],
+  ai_collab: [{label:'人机协同驾驶舱',mod:'aiCollab'}],
+  sysconfig: [{label:'系统用户管理',mod:'notifications'},{label:'系统权限管理',mod:'permissions'}],
   changelog: []
 };
 
@@ -584,7 +584,7 @@ var _renderSystemData = function(){
           +'<div class="sd-card" style="cursor:pointer;position:relative;padding:10px 12px;border-left:3px solid '+accentColor+';background:var(--c-surface);border-radius:6px;display:flex;align-items:center;gap:10px;min-height:44px;" onclick="goSystemDataDetail(\''+ctk+'\')">'
             +(isReadOnly||isViewOnly?'<span style="position:absolute;top:4px;right:6px;font-size:9px;color:#94a3b8;">🔒</span>':'')
             +'<div style="flex:1;min-width:0;">'
-              +'<div style="font-size:13px;font-weight:600;color:var(--c-text);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+String(ct.label).substring(2)+'</div>'
+              +'<div style="font-size:13px;font-weight:600;color:var(--c-text);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+String(ct.label)+'</div>'
               +'<div style="font-size:11px;color:var(--c-text-3);margin-top:2px;">'
                 +(shortcutLabel ? '<span style="font-size:10px;padding:1px 6px;border-radius:3px;background:'+accentColor+'18;color:'+accentColor+';border:1px solid '+accentColor+'44;margin-right:4px;">'+shortcutLabel+'</span>' : '')
                 +'<span>'+count+' 条记录</span>'
@@ -721,10 +721,10 @@ var _renderSystemData = function(){
     var _workloadData = (typeof WORKLOAD_DATA !== 'undefined' && Array.isArray(WORKLOAD_DATA)) ? WORKLOAD_DATA : [];
     var _staffData = (typeof STAFF_CONFIG !== 'undefined' && Array.isArray(STAFF_CONFIG)) ? STAFF_CONFIG : [];
     tableHtml = '<div style="display:flex;flex-direction:column;gap:12px;">'
-      + _systemDataAggTable('📊 坐席绩效', _agentData, [{k:'agentName',h:'坐席'},{k:'projectId',h:'所属项目'},{k:'period',h:'周期'},{k:'salesAmount',h:'销售额'},{k:'conversionRate',h:'转化率(%)'},{k:'csat',h:'CSAT'}], 'performance', '去绩效看板维护')
-      + _systemDataAggTable('⚖️ 团队负荷比', _groupData, [{k:'groupName',h:'组别'},{k:'loadRatio',h:'负荷比'},{k:'period',h:'统计周期'}], 'performance', '去绩效看板维护')
-      + _systemDataAggTable('📋 工作量统计', _workloadData, [{k:'name',h:'工单类型'},{k:'count',h:'数量'},{k:'ratio',h:'占比(%)'},{k:'workplace',h:'工作地点'}], 'operation', '去运营数据维护')
-      + _systemDataAggTable('👥 人员配置', _staffData, [{k:'role',h:'客服角色'},{k:'count',h:'人数'},{k:'pct',h:'占比(%)'},{k:'workplace',h:'工作地点'}], 'operation', '去运营数据维护')
+      + _systemDataAggTable('坐席绩效', _agentData, [{k:'agentName',h:'坐席'},{k:'projectId',h:'所属项目'},{k:'period',h:'周期'},{k:'salesAmount',h:'销售额'},{k:'conversionRate',h:'转化率(%)'},{k:'csat',h:'CSAT'}], 'performance', '去绩效看板维护')
+      + _systemDataAggTable('团队负荷比', _groupData, [{k:'groupName',h:'组别'},{k:'loadRatio',h:'负荷比'},{k:'period',h:'统计周期'}], 'performance', '去绩效看板维护')
+      + _systemDataAggTable('工作量统计', _workloadData, [{k:'name',h:'工单类型'},{k:'count',h:'数量'},{k:'ratio',h:'占比(%)'},{k:'workplace',h:'工作地点'}], 'operation', '去运营数据维护')
+      + _systemDataAggTable('人员配置', _staffData, [{k:'role',h:'客服角色'},{k:'count',h:'人数'},{k:'pct',h:'占比(%)'},{k:'workplace',h:'工作地点'}], 'operation', '去运营数据维护')
       + '</div>';
   } else if(_systemDataTab==='sysconfig'){
     var _usersData = (typeof USERS !== 'undefined' && Array.isArray(USERS)) ? USERS : [];
@@ -732,9 +732,9 @@ var _renderSystemData = function(){
     var _loginData = [];
     try { _loginData = JSON.parse(localStorage.getItem('chansee_login_logs') || '[]'); if (!Array.isArray(_loginData)) _loginData = []; } catch(e) {}
     tableHtml = '<div style="display:flex;flex-direction:column;gap:12px;">'
-      + _systemDataAggTable('👤 用户账号', _usersData, [{k:'name',h:'姓名'},{k:'username',h:'登录账号'},{k:'role',h:'角色'},{k:'status',h:'状态'}], 'notifications', '去用户管理维护')
-      + _systemDataAggTable('🔐 角色列表', _rolesData, [{k:'name',h:'角色名称'}], 'permissions', '去权限管理维护')
-      + _systemDataAggTable('🕐 登录记录', _loginData, [{k:'loginTime',h:'登录时间',fn:function(v){ return v ? String(v).replace('T',' ').slice(0,16) : ''; }},{k:'username',h:'账号'},{k:'device',h:'设备'},{k:'os',h:'操作系统'},{k:'status',h:'状态'}], 'profile', '去个人设置查看')
+      + _systemDataAggTable('用户账号', _usersData, [{k:'name',h:'姓名'},{k:'username',h:'登录账号'},{k:'role',h:'角色'},{k:'status',h:'状态'}], 'notifications', '去用户管理维护')
+      + _systemDataAggTable('角色列表', _rolesData, [{k:'name',h:'角色名称'}], 'permissions', '去权限管理维护')
+      + _systemDataAggTable('登录记录', _loginData, [{k:'loginTime',h:'登录时间',fn:function(v){ return v ? String(v).replace('T',' ').slice(0,16) : ''; }},{k:'username',h:'账号'},{k:'device',h:'设备'},{k:'os',h:'操作系统'},{k:'status',h:'状态'}], 'profile', '去个人设置查看')
       + '</div>';
   } else {
     tableHtml = '<div style="padding:40px;text-align:center;color:var(--c-text-3);">暂无数据</div>';
@@ -759,8 +759,8 @@ var _renderSystemData = function(){
       +'<button class="btn btn-sm" onclick="backSystemDataCatalog()">← 返回目录</button>'
       +(isLog||isViewOnly?'':'<button class="btn btn-primary btn-sm" onclick="addSystemDataRow()">+ 新增</button>')
       +(isLog||isViewOnly?'':'<button class="btn btn-sm btn-danger" onclick="batchDeleteSystemData()">批量删除</button>')
-      +(colDefs.goEnergyPool?'<button class="btn btn-sm" onclick="renderModule(\'knowledge\')">📖 在能量池查看</button>':'')
-      +(isReadOnly?(tableDef.jumpTo?('<button class="btn btn-sm" onclick="renderModule(\''+tableDef.jumpTo.mod+'\')">'+tableDef.jumpTo.label+'</button>'):'<button class="btn btn-sm" onclick="renderModule(\'risk\')">⚠️ 去风险池处置</button>'):'')
+      +(colDefs.goEnergyPool?'<button class="btn btn-sm" onclick="renderModule(\'knowledge\')">在能量池查看</button>':'')
+      +(isReadOnly?(tableDef.jumpTo?('<button class="btn btn-sm" onclick="renderModule(\''+tableDef.jumpTo.mod+'\')">'+tableDef.jumpTo.label+'</button>'):'<button class="btn btn-sm" onclick="renderModule(\'risk\')">去风险池处置</button>'):'')
       +'<button class="btn btn-sm" onclick="exportBizTables()">导出</button>'
       +(isReadOnly||isViewOnly?'':'<button class="btn btn-sm" onclick="importSystemData()">导入</button>')
     +'</div>'
@@ -898,7 +898,7 @@ function importSystemData() {
   modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:10001;display:flex;align-items:center;justify-content:center;';
   modal.innerHTML =
     '<div style="background:#fff;border-radius:8px;padding:24px;width:90%;max-width:560px;">'
-    + '<div style="font-size:16px;font-weight:600;margin-bottom:6px;">📥 导入数据 · '+td.label+'</div>'
+    + '<div style="font-size:16px;font-weight:600;margin-bottom:6px;">导入数据 · '+td.label+'</div>'
     + '<div style="font-size:12px;color:var(--c-text-3);margin-bottom:16px;line-height:1.7;">支持 <b>CSV</b>（首行为字段名，可用字段：<b>'+fieldKeys.join(' / ')+'</b>）或 <b>JSON 数组</b>。导入数据将<b>追加</b>到当前表，不会覆盖现有数据。</div>'
     + '<input type="file" id="sd-import-file" accept=".csv,.json,.txt" style="width:100%;margin-bottom:12px;padding:10px;border:1px dashed var(--c-border);border-radius:6px;font-size:13px;">'
     + '<div id="sd-import-preview" style="font-size:13px;color:var(--c-text-2);min-height:24px;margin-bottom:12px;"></div>'
