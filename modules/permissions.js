@@ -19,7 +19,7 @@ function renderPermissions(){
       savePermissions();
     }
   }
-  var groupOrder = ["project","quality","team","system"];
+  var groupOrder = ["project","quality","team","aidata","system"];
   var actKeys = ["visible","view","edit","import","export","manage"];
   var actLabels = {visible:"可见", view:"查看", edit:"编辑", import:"导入", export:"导出", manage:"管理"};
   var actColors = {visible:"#10b981", view:"#3b82f6", edit:"#f59e0b", import:"#8b5cf6", export:"#ec4899", manage:"#ef4444"};

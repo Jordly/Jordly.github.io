@@ -2482,10 +2482,11 @@ function isBuiltInRole(roleName) {
 const MODULE_KEYS = ["dashboard","archive","target","operation","cost","eventPlan","issue","risk","assessment","satisfaction","aiCollab","performance","handover","roster","knowledge","systemData","permissions","notifications","profile"];
 
 const MODULE_GROUPS = {
-  project: { label:"项目运营", keys:["dashboard","archive","target","operation","cost","eventPlan"] },
-  quality: { label:"质量与风控", keys:["issue","risk","assessment","satisfaction"] },
-  team:    { label:"团队与绩效", keys:["aiCollab","performance","handover","roster","knowledge"] },
-  system:  { label:"系统设置", keys:["systemData","permissions","notifications","profile"] }
+  project: { label:"项目运营", keys:["dashboard","archive","target","operation","cost"] },
+  quality: { label:"质量与风控", keys:["issue","risk","eventPlan","assessment"] },
+  team:    { label:"团队与绩效", keys:["performance","satisfaction","handover","roster","knowledge"] },
+  aidata:  { label:"数智协同中心", keys:["aiCollab","systemData"] },
+  system:  { label:"系统设置", keys:["permissions","notifications","profile"] }
 };
 
 const MODULE_NAMES = {
