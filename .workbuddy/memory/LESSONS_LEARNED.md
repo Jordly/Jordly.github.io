@@ -234,3 +234,9 @@ for name, paths in funcs.items():
 - 连带坑：字符串拼接式 HTML 里改三元表达式容易少闭合括号，语法错误肉眼极难发现
 - 铁律：1) 脚本 print 成功不算数，**写盘后必须读回断言关键内容** 2) 改完必须 node --check 3) 锚点不匹配要 fail fast，不能带着半改状态往下走
 
+
+## Python 往 JS 写 emoji：`\UXXXXXXXX` 是非法转义（2026-12-24）
+- 症状：页面显示 `\U0001F5C2` 之类的乱码文本，用户截图投诉
+- 根因：Python 脚本往 JS 源码写入 emoji 时用了 Python 的 `\UXXXXXXXX` 8 位转义写法，JS 只认 `\u{...}`（1-6位hex）和 `\uXXXX`（4位hex）两种形式，`\U`（大写）在 JS 里是未知转义
+- 铁律：1) Python 脚本往 JS 写 emoji，要么写**字面 emoji 字符**（最稳），要么写 `\u{...}` 形式 2) 写入后必须 grep 复查源码中无 `\U0001` 残留 3) 清理 emoji 前缀时，必须同步检查依赖前缀长度的代码（如 `substring(2)` 砍前缀），否则清完前缀文字反而缺字
+
