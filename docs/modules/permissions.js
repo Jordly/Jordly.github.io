@@ -46,9 +46,16 @@ function renderPermissions(){
 '.perm-save-hint.show{opacity:1;}\n'+
 '.perm-affected-users{font-size:11px;color:#f59e0b;margin-top:8px;}\n'+
 '.perm-group{margin-bottom:16px;}\n'+
-'.perm-group-label{font-size:12px;font-weight:600;color:var(--c-text-3);padding:6px 0;margin-bottom:6px;border-bottom:1px dashed var(--c-border);text-transform:uppercase;letter-spacing:.5px;}\n'+
-'.perm-mod-row{display:flex;align-items:center;padding:8px 12px;border-radius:6px;background:var(--c-card);border:1px solid var(--c-border);margin-bottom:4px;gap:12px;flex-wrap:wrap;}\n'+
+'.perm-group-label{font-size:12px;font-weight:600;color:var(--c-text-3);padding:7px 10px;margin-bottom:6px;border-bottom:1px dashed var(--c-border);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;border-radius:6px;transition:background .15s;}\n'+
+'.perm-group-label:hover{background:rgba(59,130,246,.06);}\n'+
+'.perm-arrow{display:inline-block;width:12px;font-size:11px;color:var(--c-text-3);flex-shrink:0;}\n'+
+'.perm-group-count{font-size:11px;font-weight:400;color:var(--c-text-3);letter-spacing:0;text-transform:none;}\n'+
+'.perm-mod-row{display:block;padding:8px 12px;border-radius:6px;background:var(--c-card);border:1px solid var(--c-border);margin-bottom:4px;}\n'+
+'.perm-mod-head{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;}\n'+
+'.perm-mod-head:hover .perm-mod-name{color:#2563eb;}\n'+
 '.perm-mod-name{width:130px;flex-shrink:0;font-size:12px;font-weight:500;color:var(--c-text-2);}\n'+
+'.perm-mod-detail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;padding-left:18px;}\n'+
+'.perm-mod-detail-hidden{display:none!important;}\n'+
 '.perm-mod-actions{display:flex;gap:4px;flex-wrap:wrap;}\n'+
 '.perm-cb{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:4px;cursor:pointer;font-size:11px;border:1px solid var(--c-border);transition:all .15s;user-select:none;}\n'+
 '.perm-cb-checked{background:#ecfdf5;border-color:#10b981;color:#059669;}\n'+
@@ -95,16 +102,21 @@ function renderPermissions(){
 '      <div class="perm-role-header">\n'+
 '        当前角色「'+selRole+'」的权限配置\n'+
 '        <button class="perm-copy-btn" onclick="copyPermissionsFrom()">📋 从其他角色复制权限</button>\n'+
+'        <button class="perm-copy-btn" onclick="permAllExpand()">展开全部</button>\n'+
+'        <button class="perm-copy-btn" onclick="permAllCollapse()">折叠全部</button>\n'+
 '        <span class="perm-save-hint" id="perm-save-hint">✅ 已保存</span>\n'+
 '      </div>\n'+
 '      <div class="perm-affected-users" id="perm-affected-users"></div>\n'+
-''+groupOrder.map(function(gid){var grp=MODULE_GROUPS[gid];if(!grp)return'';return'      <div class="perm-group">\n'+
-'        <div class="perm-group-label">'+grp.label+'</div>\n'+
+''+groupOrder.map(function(gid){var grp=MODULE_GROUPS[gid];if(!grp)return'';var gCol=!!(window._permColGroups&&window._permColGroups[gid]);return'      <div class="perm-group">\n'+
+'        <div class="perm-group-label" onclick="togglePermGroup(\''+gid+'\')"><span class="perm-arrow">'+(gCol?'▸':'▾')+'</span>'+grp.label+'<span class="perm-group-count">（'+grp.keys.length+' 个模块）</span></div>\n'+
+'        <div style="display:'+(gCol?'none':'block')+';">\n'+
 ''+grp.keys.map(function(mk){var mn=MODULE_NAMES[mk];var ma=MODULE_ACTIONS[mk];if(!mn||!ma)return'';var mp=selPerms[mk];if(typeof mp==='string'){if(mp==='write')mp={visible:true,view:true,edit:true,import:false,export:true,manage:false,scope:'all'};else if(mp==='read')mp={visible:true,view:true,edit:false,import:false,export:true,manage:false,scope:'all'};else mp={visible:false,view:false,edit:false,import:false,export:false,manage:false,scope:'all'};}
 // 只显示支持的操作选项（隐藏不支持的）
 var applicableActions=actKeys.filter(function(ak){return ma[ak]===1;});
+var mCol=!!(window._permColMods&&window._permColMods[mk]);
 return'        <div class="perm-mod-row">\n'+
-'          <div class="perm-mod-name">'+mn+'</div>\n'+
+'          <div class="perm-mod-head" onclick="togglePermMod(\''+mk+'\')"><span class="perm-arrow">'+(mCol?'▸':'▾')+'</span><div class="perm-mod-name">'+mn+'</div></div>\n'+
+'          <div class="perm-mod-detail'+(mCol?' perm-mod-detail-hidden':'')+'">\n'+
 '          <div class="perm-mod-actions">\n'+
 ''+applicableActions.map(function(ak){var checked=mp[ak]===true;var cls=checked?'perm-cb-checked':'perm-cb-unchecked';return'            <label class="perm-cb '+cls+'" title="'+actLabels[ak]+'"><input type="checkbox" '+(checked?' checked':'')+' onchange="togglePermAction(\''+selRole+'\',\''+mk+'\',\''+ak+'\',this.checked)" style="display:none;"><span class="perm-cb-box"></span><span class="perm-cb-label">'+actLabels[ak]+'</span></label>\n';}).join('')+
 '          </div>\n'+
@@ -113,7 +125,9 @@ return'        <div class="perm-mod-row">\n'+
 '            <label class="perm-scope-opt '+(mp.scope==='all'||!mp.scope?'perm-scope-active':'')+'"><input type="radio" name="scope_'+mk+'" value="all" '+(mp.scope==='all'||!mp.scope?'checked':'')+' onchange="togglePermScope(\''+selRole+'\',\''+mk+'\',\'all\')" style="display:none;"><span>全部项目</span></label>\n'+
 '            <label class="perm-scope-opt '+(mp.scope==='own'?'perm-scope-active':'')+'"><input type="radio" name="scope_'+mk+'" value="own" '+(mp.scope==='own'?'checked':'')+' onchange="togglePermScope(\''+selRole+'\',\''+mk+'\',\'own\')" style="display:none;"><span>仅自己项目</span></label>\n'+
 '          </div>\n':'')+
+'          </div>\n'+
 '        </div>\n';}).join('')+
+'        </div>\n'+
 '      </div>\n';}).join('')+
 '      <div class="perm-legend">\n'+
 '        <span style="font-weight:600;color:var(--c-text-2);">💡 操作说明：</span>\n'+
@@ -126,6 +140,42 @@ return'        <div class="perm-mod-row">\n'+
   return html;
 
   } catch(e) { if(typeof addRuntimeLog==='function') addRuntimeLog('error','Permissions 渲染异常',String(e)); return errorState('权限管理加载失败','请刷新页面重试'); }
+}
+
+/* ═══ 权限页折叠控制（一级=分组 二级=模块 整体=全部展开/收起） ═══ */
+// 折叠状态存 window 变量：勾选权限触发整页重渲染时，折叠状态不丢失
+function _permRerender(){
+  var el = document.getElementById('module-content');
+  if (el) el.innerHTML = renderPermissions();
+}
+function togglePermGroup(gid){
+  window._permColGroups = window._permColGroups || {};
+  window._permColGroups[gid] = !window._permColGroups[gid];
+  _permRerender();
+}
+function togglePermMod(mk){
+  window._permColMods = window._permColMods || {};
+  window._permColMods[mk] = !window._permColMods[mk];
+  _permRerender();
+}
+function permAllExpand(){
+  window._permColGroups = {};
+  window._permColMods = {};
+  _permRerender();
+}
+function permAllCollapse(){
+  var g = {}, m = {};
+  if (typeof MODULE_GROUPS !== 'undefined') {
+    for (var gid in MODULE_GROUPS) {
+      if (!MODULE_GROUPS.hasOwnProperty(gid)) continue;
+      g[gid] = true;
+      var ks = MODULE_GROUPS[gid].keys || [];
+      for (var i = 0; i < ks.length; i++) m[ks[i]] = true;
+    }
+  }
+  window._permColGroups = g;
+  window._permColMods = m;
+  _permRerender();
 }
 
 // ===== 项目难度评估（优化版）=====
