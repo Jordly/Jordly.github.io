@@ -44,9 +44,25 @@
   // 原始 setItem（必须在任何持久化调用前绑定）
   var _originalSetItem = localStorage.setItem.bind(localStorage);
 
+  // ===== LZ-String 压缩工具（2026-12-25）=====
+  // 用于压缩基线副本，消除 localStorage 双倍占用；库缺失/解压失败时自动退回明文，不影响功能
+  function lzAvailable() {
+    try { return !!(window.LZString && typeof LZString.compressToUTF16 === 'function'); } catch (e) { return false; }
+  }
+  function lzCompress(s) {
+    try { return LZString.compressToUTF16(s); } catch (e) { return null; }
+  }
+  function lzDecompress(s) {
+    try {
+      var out = LZString.decompressFromUTF16(s);
+      return typeof out === 'string' ? out : null;
+    } catch (e) { return null; }
+  }
+
   // ===== 每张表的云端基线（持久化）=====
   // 结构：{ "chansee_projects": { version: 12, json: "..." }, ... }
   // 含义：本地这份数据对应的云端起点，供服务端三路合并使用；绝不因后台读取而漂移。
+  // 存储格式：z=压缩串（新版）或 json=明文（旧版，首次保存时惰性迁移为压缩格式）
   var BASE_STORE_KEY = 'chansee_sync_bases_v1';
   var OLD_BASE_KEY = 'chansee_pilot_upload_base';   // 单表试点时代的键，做一次性迁移
 
@@ -56,7 +72,19 @@
       var raw = localStorage.getItem(BASE_STORE_KEY);
       if (raw) {
         var p = JSON.parse(raw);
-        if (p && typeof p === 'object' && !Array.isArray(p)) out = p;
+        if (p && typeof p === 'object' && !Array.isArray(p)) {
+          for (var k in p) {
+            var it = p[k];
+            if (!it || typeof it !== 'object') continue;
+            if (typeof it.z === 'string') {
+              var dec = lzDecompress(it.z);
+              if (dec !== null) out[k] = { version: it.version || 0, json: dec };
+              // 解压失败：丢弃该基线，该表下次从云端重新对齐（安全降级）
+            } else if (typeof it.json === 'string' || it.json === null) {
+              out[k] = { version: it.version || 0, json: it.json };
+            }
+          }
+        }
       }
     } catch (e) {}
     // 迁移单表试点的旧基线（仅 chansee_projects）
@@ -73,7 +101,23 @@
   var _bases = loadBases();
 
   function persistBases() {
-    try { _originalSetItem.call(localStorage, BASE_STORE_KEY, JSON.stringify(_bases)); } catch (e) {}
+    try {
+      var zip = lzAvailable();
+      var out = {};
+      for (var k in _bases) {
+        var b = _bases[k];
+        if (!b) continue;
+        // 压缩存放基线 JSON（非字符串如 null 原样保留）；库缺失时整仓退回明文
+        if (zip && typeof b.json === 'string') {
+          var z = lzCompress(b.json);
+          out[k] = (z !== null) ? { version: b.version || 0, z: z }
+                                : { version: b.version || 0, json: b.json };
+        } else {
+          out[k] = { version: b.version || 0, json: (typeof b.json === 'string' ? b.json : null) };
+        }
+      }
+      _originalSetItem.call(localStorage, BASE_STORE_KEY, JSON.stringify(out));
+    } catch (e) {}
   }
   function setBase(ls, ver, json) {
     _bases[ls] = { version: ver || 0, json: (typeof json === 'string' ? json : null) };
@@ -243,6 +287,13 @@
       log('本地无 ' + ls + ' 数据，跳过上传');
       return Promise.resolve({ ok: true, skipped: true });
     }
+    // 指纹比对：内容与上次成功同步的基线完全一致 → 无新内容，跳过网络请求
+    // （覆盖场景：A改回A、页面初始化重写、纯刷新触发的保存）
+    if (typeof b.json === 'string' && cur === b.json) {
+      _pendingKeys[ls] = false;
+      log('内容未变化，跳过上传 ' + LS_TO_NAME[ls]);
+      return Promise.resolve({ ok: true, skipped: true });
+    }
     var name = LS_TO_NAME[ls];
     return fetch(API_BASE, {
       method: 'POST',
@@ -363,6 +414,9 @@
 
   // ===== 保存（只上传有改动的表，不整包上传） =====
 
+  var _saveInFlight = false;  // 保存进行中标志：期间的新改动合并为一轮追加同步，不并发上传
+  var _saveAgain = false;
+
   function saveAll(callback) {
     callback = callback || function() {};
     return new Promise(function(resolve) {
@@ -374,6 +428,8 @@
         resolve(ok);
       }
 
+      // 上一轮还在传：本轮只登记脏表，上一轮结束后自动追加同步（避免并发写云端）
+      if (_saveInFlight) { _saveAgain = true; finish(true); return; }
       if (!API_BASE) { finish(false); return; }
       if (OFFLINE_MODE) {
         // 自愈：离线状态下发生保存时，先重新探测一次（此时登录态/网络可能已恢复）
@@ -392,16 +448,26 @@
         return;
       }
 
-      // 待保存 = 本次标记为脏的表 + 本地与基线不同的表
+      // 待保存 = 本次标记为脏的表 + 本地与基线不同的表；再过滤掉「内容与基线一致」的表（无新内容不上传）
       var targets = [];
       SYNC_KEYS.forEach(function(item) {
-        if (_dirtySet[item.ls] || isPending(item.ls)) targets.push(item.ls);
+        if (!_dirtySet[item.ls] && !isPending(item.ls)) return;
+        var b = _bases[item.ls];
+        var cur = null;
+        try { cur = localStorage.getItem(item.ls); } catch (e) {}
+        if (cur && b && typeof b.json === 'string' && cur === b.json) {
+          _pendingKeys[item.ls] = false;   // A改回A：内容已回到基线，清除残留的脏标记
+          return;   // 内容未变
+        }
+        targets.push(item.ls);
       });
       if (targets.length === 0) { finish(true); return; }
 
       showStatus('正在同步到云端...', 'loading');
       _dirtySet = {};
+      _saveInFlight = true;
       Promise.all(targets.map(function(ls) { return saveKeyToCloud(ls); })).then(function(results) {
+        _saveInFlight = false;
         var failed = results.filter(function(r) { return !r.ok; }).length;
         if (failed === 0) {
           showStatus('云端同步成功 ✅', 'success');
@@ -411,6 +477,12 @@
           log('云端保存部分失败: ' + failed + ' / ' + results.length);
           showStatus('同步失败: ' + failed + ' 个数据表未上传，数据已保存在本地', 'error');
           finish(false);
+        }
+        // 保存期间又有新改动：合并为追加一轮，不遗漏也不并发
+        if (_saveAgain) {
+          _saveAgain = false;
+          log('保存期间检测到新改动，追加一轮同步');
+          saveAll(function() {});
         }
       });
     });
@@ -438,14 +510,16 @@
 
   // 拦截 localStorage.setItem()
   localStorage.setItem = function(key, value) {
+    // 仅对上云表读取旧值做变化比对；其余键（登录态/界面偏好/日志等）跳过全量读取，降低保存开销
     var prev = null;
-    try { prev = localStorage.getItem(key); } catch (e) {}
+    var tracked = !!(LS_TO_NAME[key] && !_cb_syncing && hasBase(key));
+    if (tracked) { try { prev = localStorage.getItem(key); } catch (e) {} }
     _originalSetItem.call(localStorage, key, value);
 
     // 只有「值真的变化」且「该键已有云端基线」才算用户编辑：
     //  - 避免页面初始化重写相同数据被误判为未上传改动
     //  - 避免清空浏览器后写回的默认演示数据被当成用户编辑，挡住云端恢复
-    if (LS_TO_NAME[key] && !_cb_syncing && value !== prev && hasBase(key)) {
+    if (tracked && value !== prev) {
       _pendingKeys[key] = true;
       markDirty(key);
     }

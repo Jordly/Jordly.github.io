@@ -241,8 +241,11 @@
        且该库直接用于解析用户上传的 Excel，供应链风险可直达本地存储数据。
        现锁定版本 + 同源自托管 + integrity 校验，上游被投毒或升级破坏均不受影响。
        性能优化：930KB 库不再随首页预载，改为导入/导出 Excel 时由 app.js ensureXLSX() 按需动态加载（SRI 校验保持不变）。 -->
+  <!-- 性能优化（2026-12-25）：LZ-String 压缩库（本地自托管锁定版本，约5KB），
+       用于压缩云端同步基线副本，消除 localStorage 双倍占用；库缺失时同步层自动退回明文存储。 -->
+  <script src="vendor/lz-string.min.js?v=20261225a" integrity="sha384-0d+Gr7vM4Drod8E3hXKgciWJSWbjD/opKLLygI9ktiWbuvlDwQLzU46wJ9s5gsp7" crossorigin="anonymous"></script>
   <script src="lucide-icons.js?v=20261217"></script>
-  <script src="cloudbase-sync.js?v=20261225a"></script>
+  <script src="cloudbase-sync.js?v=20261225b"></script>
   <script src="core-security.js?v=20261217"></script>
   <script src="modules/archive.js?v=20261223a"></script>
   <script src="modules/dashboard.js?v=20261217"></script>
