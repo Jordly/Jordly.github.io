@@ -30,7 +30,8 @@
     { ls: 'chansee_risk_alerts',       name: 'risk_alerts' },
     { ls: 'chansee_satisfaction',      name: 'satisfaction' },
     { ls: 'chansee_staff_config',      name: 'staff_config' },
-    { ls: 'chansee_workload_data',     name: 'workload_data' }
+    { ls: 'chansee_workload_data',     name: 'workload_data' },
+    { ls: 'chansee_users',             name: 'users' }
   ];
   var LS_TO_NAME = {}, NAME_TO_LS = {};
   (function() {
@@ -180,7 +181,8 @@
       try {
         fetch(API_BASE + '?key=' + encodeURIComponent(PROBE_KEY), {
           method: 'GET',
-          headers: authHeaders()
+          headers: authHeaders(),
+          keepalive: true
         }).then(function(res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.json();
@@ -203,7 +205,7 @@
 
   function fetchKey(ls, retryCount) {
     retryCount = retryCount || 0;
-    return fetch(API_BASE + '?key=' + encodeURIComponent(ls), { method: 'GET', headers: authHeaders() })
+    return fetch(API_BASE + '?key=' + encodeURIComponent(ls), { method: 'GET', headers: authHeaders(), keepalive: true })
       .then(function(res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
@@ -245,6 +247,7 @@
     return fetch(API_BASE, {
       method: 'POST',
       headers: authHeaders(),
+      keepalive: true,
       body: JSON.stringify({
         key: ls,
         json: cur,

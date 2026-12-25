@@ -20,7 +20,8 @@ const SYNC_KEYS = new Set([
   'chansee_risk_alerts',
   'chansee_satisfaction',
   'chansee_staff_config',
-  'chansee_workload_data'
+  'chansee_workload_data',
+  'chansee_users'
 ]);
 const ID_CANDIDATES = ['id', 'ID', 'Id', '_id', 'uuid', 'code', '编号', '工号', 'key'];
 
@@ -32,12 +33,37 @@ function json(res, status = 200) {
 }
 function now() { return Date.now(); }
 
-// 方案 A：沿用现有前端登录态，做最轻核对；安全隔离层仍未升级（红线外）
+// 会话表自举：首次请求自动建表，无需手动操作云端控制台
+let _tablesReady = null;
+function ensureTables(env) {
+  if (!_tablesReady) {
+    _tablesReady = env.DB.prepare(
+      'CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, username TEXT, created_at INTEGER, expires_at INTEGER)'
+    ).run().catch(function (e) { _tablesReady = null; throw e; });
+  }
+  return _tablesReady;
+}
+
+// 方案 B（2026-12-25 加固）：会话令牌真校验——
+// 令牌由 /api/auth 登录成功后签发（强随机 64 位 hex），存 D1 sessions 表；
+// 此处核对令牌真实存在且未过期，过期即删。旧 demo_ 时间戳令牌一律拒绝。
 async function authorize(request, env) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return false;
   const token = request.headers.get('X-Chanseen-Auth');
-  return typeof token === 'string' && token.length >= 8;
+  if (typeof token !== 'string' || token.length < 32) return false;
+  try {
+    await ensureTables(env);
+    const row = await env.DB.prepare('SELECT expires_at FROM sessions WHERE token = ?').bind(token).first();
+    if (!row) return false;
+    if (row.expires_at < now()) {
+      await env.DB.prepare('DELETE FROM sessions WHERE token = ?').bind(token).run();
+      return false;
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
 }
 
 function idOf(row) {

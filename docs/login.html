@@ -1352,8 +1352,16 @@
 
         // 登录成功公共处理
         function loginSuccess() {
+          // 本地兜底令牌：强随机（不再用可预测的 demo_+时间戳）。
+          // 云端签发失败时本地会话仍可用，数据接口自动降级本地模式。
+          var _fallbackToken = '';
+          try {
+            var _b = new Uint8Array(16);
+            crypto.getRandomValues(_b);
+            _fallbackToken = Array.prototype.map.call(_b, function(x){ return ('0'+x.toString(16)).slice(-2); }).join('');
+          } catch (e) { _fallbackToken = 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2, 12); }
           const auth = {
-            token: 'demo_' + Date.now(),
+            token: _fallbackToken,
             user: {
               id: foundUser.id,
               username: foundUser.username,
@@ -1368,9 +1376,24 @@
           };
           localStorage.setItem('chanseen_auth', JSON.stringify(auth));
           showToast('登录成功！正在进入系统...', 'success');
-          setTimeout(function() {
-            window.location.href = 'index.html?from=login&_=' + Date.now();
-          }, 800);
+          // 向服务端签发真实会话令牌（foundUser.password 为本地已验证的 PBKDF2 哈希，非明文）。
+          // 签发完成或 3 秒超时后再跳转，避免请求被页面跳转掐断。
+          var _ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+          var _timer = setTimeout(function () { if (_ctrl) _ctrl.abort(); }, 3000);
+          var _go = function () { clearTimeout(_timer); setTimeout(function () { window.location.href = 'index.html?from=login&_=' + Date.now(); }, 300); };
+          if (typeof fetch === 'function') {
+            fetch('/api/auth', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ username: foundUser.username, password: foundUser.password, remember: remember }),
+              signal: _ctrl ? _ctrl.signal : undefined
+            }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+              if (d && d.ok && typeof d.token === 'string' && d.token.length >= 32) {
+                auth.token = d.token;
+                try { localStorage.setItem('chanseen_auth', JSON.stringify(auth)); } catch (e) {}
+              }
+            }).catch(function () {}).then(_go);
+          } else { _go(); }
         }
 
         // 开始验证（verifyPassword 中会调用 loginSuccess）

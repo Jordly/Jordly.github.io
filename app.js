@@ -1713,6 +1713,18 @@ window.togglePwd = togglePwd;
 
 // 退出登录
 function logout() {
+  // 注销服务端会话（fire-and-forget，不阻塞跳转；失败不影响本地退出）
+  try {
+    var _auth = JSON.parse(localStorage.getItem('chanseen_auth') || 'null');
+    if (_auth && typeof _auth.token === 'string' && _auth.token.length >= 32 && typeof fetch === 'function') {
+      fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout', token: _auth.token }),
+        keepalive: true
+      }).catch(function(){});
+    }
+  } catch (e) {}
   currentUser = null;
   localStorage.removeItem("chansee_current_user");
   sessionStorage.removeItem("chansee_current_user");
