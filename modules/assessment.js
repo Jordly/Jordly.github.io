@@ -290,12 +290,15 @@ function importAssessment() {
     if (ext === 'xlsx' || ext === 'xls') {
       const reader = new FileReader();
       reader.onload = function(ev) {
-        try {
-          const wb = XLSX.read(ev.target.result, { type: 'array' });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          var rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-          processAssessmentRows(rows);
-        } catch(err) { alert("解析Excel失败：" + err.message); }
+        // xlsx 库按需懒加载
+        ensureXLSX().then(function() {
+          try {
+            const wb = XLSX.read(ev.target.result, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            var rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+            processAssessmentRows(rows);
+          } catch(err) { alert("解析Excel失败：" + err.message); }
+        }).catch(function(err) { alert(err.message || 'Excel 组件加载失败'); });
       };
       reader.readAsArrayBuffer(file);
     } else {

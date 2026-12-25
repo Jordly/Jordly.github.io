@@ -891,16 +891,18 @@ function doImportSatisfaction(){
   const ext = (file.name || '').split('.').pop().toLowerCase();
 
   if (ext === 'xlsx' || ext === 'xls') {
-    // Excel 格式：用 SheetJS 解析
+    // Excel 格式：用 SheetJS 解析（xlsx 库按需懒加载）
     const reader = new FileReader();
     reader.onload = function(e) {
-      try {
-        const wb = XLSX.read(e.target.result, { type: 'array' });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
-        if (!rows || rows.length < 2) { showToast("文件内容为空或仅有表头", 'error'); return; }
-        processSatisfactionRows(rows);
-      } catch(err) { alert("解析Excel失败：" + err.message); }
+      ensureXLSX().then(function() {
+        try {
+          const wb = XLSX.read(e.target.result, { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+          if (!rows || rows.length < 2) { showToast("文件内容为空或仅有表头", 'error'); return; }
+          processSatisfactionRows(rows);
+        } catch(err) { alert("解析Excel失败：" + err.message); }
+      }).catch(function(err) { alert(err.message || 'Excel 组件加载失败'); });
     };
     reader.readAsArrayBuffer(file);
   } else {

@@ -9,6 +9,7 @@
 //   账户：登录注册 / 密码加密(PBKDF2)
 //   权限：角色与权限 / 导航过滤(统一依赖 app.js 全局 getPermission + canViewModule 严格判定)
 //   框架：UI框架(侧边栏/导航) / 模块分发(renderModule) / 筛选栏 v4 / 项目多选搜索 / 驾驶舱卡片弹窗
+//   工具：Excel组件懒加载(ensureXLSX, 2026-12-25 新增——首页不再预载 930KB xlsx 库)
 // ── 安全基础设施（独立文件）──
 //   core-security.js：XSS转义(escHtml) + PBKDF2密码哈希 + 全局错误捕获 + 环形运行日志 + 一键备份(backupAllData)
 // ── 业务模块（modules/ 目录，各文件独立函数，注意全局命名空间不重名）──
@@ -20,6 +21,25 @@
 //   premium-enhancements.js / goal-management.js / filterBarNew.js
 // ══════════════════════════════════════════════════════════════
 //
+// ===== XLSX 懒加载（2026-12-25 新增） =====
+// Excel 组件按需加载：首页不再预载 vendor/xlsx.full.min.js（约930KB），
+// 各模块导入/导出 Excel 时才动态加载；SRI 完整性校验保持不变。
+var _xlsxLoadPromise = null;
+function ensureXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  if (_xlsxLoadPromise) return _xlsxLoadPromise;
+  _xlsxLoadPromise = new Promise(function(resolve, reject) {
+    var s = document.createElement('script');
+    s.src = 'vendor/xlsx.full.min.js?v=20261217';
+    s.integrity = 'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT';
+    s.crossOrigin = 'anonymous';
+    s.onload = function() { resolve(window.XLSX); };
+    s.onerror = function() { _xlsxLoadPromise = null; reject(new Error('Excel 组件加载失败，请检查网络后重试')); };
+    document.head.appendChild(s);
+  });
+  return _xlsxLoadPromise;
+}
+
 // ===== Mock 数据 =====
 
 // 管理难度评估数据（自动生成）

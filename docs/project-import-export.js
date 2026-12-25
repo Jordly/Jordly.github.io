@@ -101,7 +101,8 @@ function handleImportFile(input){
   // 检测文件类型
   var isExcel = file.name.match(/\.(xlsx|xls)$/i);
   if(isExcel){
-    // Excel 文件：用 SheetJS 解析
+    // Excel 文件：用 SheetJS 解析（xlsx 库按需懒加载）
+    ensureXLSX().then(function() {
     var reader = new FileReader();
     reader.onload = function(e){
       try {
@@ -171,6 +172,7 @@ function handleImportFile(input){
       }
     };
     reader.readAsArrayBuffer(file);
+    }).catch(function(err) { alert('Excel 组件加载失败：' + ((err && err.message) || '请检查网络后重试')); });
     return;
   }
   // CSV 文件：用原来的方式解析

@@ -236,11 +236,11 @@
 <!-- 移动端侧边栏遮罩 -->
 <div id="sidebar-overlay" class="sidebar-overlay hidden" onclick="closeMobileSidebar()"></div>
 
-  <!-- 安全整改（2026-11-25 · 体检 P1-2）：xlsx 由浮动 CDN（xlsx-latest）改为本地自托管固定版本 0.20.3
+  <!-- 安全整改（2026-11-25 · 体检 P1-2）+ 性能优化（2026-12-25）：xlsx 本地自托管固定版本 0.20.3
        原先引用 cdn.sheetjs.com/xlsx-latest/... 无 SRI 校验、版本可随上游变动，
        且该库直接用于解析用户上传的 Excel，供应链风险可直达本地存储数据。
-       现锁定版本 + 同源自托管 + integrity 校验，上游被投毒或升级破坏均不受影响。 -->
-  <script src="vendor/xlsx.full.min.js?v=20261217" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
+       现锁定版本 + 同源自托管 + integrity 校验，上游被投毒或升级破坏均不受影响。
+       性能优化：930KB 库不再随首页预载，改为导入/导出 Excel 时由 app.js ensureXLSX() 按需动态加载（SRI 校验保持不变）。 -->
   <script src="lucide-icons.js?v=20261217"></script>
   <script src="cloudbase-sync.js?v=20261225a"></script>
   <script src="core-security.js?v=20261217"></script>
@@ -252,19 +252,19 @@
   <script src="modules/issue.js?v=20261217"></script>
   <script src="modules/knowledge.js?v=20261217"></script>
   <script src="modules/eventPlan.js?v=20261217"></script>
-  <script src="modules/handover.js?v=20261217"></script>
-  <script src="modules/satisfaction.js?v=20261217"></script>
+  <script src="modules/handover.js?v=20261225b"></script>
+  <script src="modules/satisfaction.js?v=20261225b"></script>
   <script src="modules/notifications.js?v=20261217b"></script>
   <script src="modules/permissions.js?v=20261224c"></script>
-  <script src="modules/assessment.js?v=20261217"></script>
-  <script src="modules/performance.js?v=20261217"></script>
+  <script src="modules/assessment.js?v=20261225b"></script>
+  <script src="modules/performance.js?v=20261225b"></script>
   <script src="modules/roster.js?v=20261217"></script>
   <script src="modules/risk.js?v=20261217"></script>
   <script src="modules/profile.js?v=20261217"></script>
   <script src="modules/aiCollab.js?v=20261217e"></script>
-  <script src="app.js?v=20261225a"></script>
+  <script src="app.js?v=20261225b"></script>
   <script src="modules/systemData.js?v=20261224b"></script>
-  <script src="project-import-export.js?v=20261217"></script>
+  <script src="project-import-export.js?v=20261225b"></script>
   <script src="premium-enhancements.js?v=20261217"></script>
   <script src="goal-management.js?v=20261217"></script>
   <script src="backup-restore.js?v=20261217"></script>

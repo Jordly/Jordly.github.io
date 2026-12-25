@@ -1279,17 +1279,20 @@ function doUpdateIssue(id){
 
 // ===== 通用 XLSX/CSV 导出函数 =====
 function exportToXlsx(filename, headers, rows) {
-  try {
-    var wsData = [headers, ...rows];
-    var ws = XLSX.utils.aoa_to_sheet(wsData);
-    ws['!cols'] = headers.map(function(h) { return { wch: Math.max((h||'').length * 2 + 4, 16) }; });
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-    XLSX.writeFile(wb, filename);
-    if (typeof showToast === 'function') showToast('已导出：' + filename);
-  } catch(e) {
-    alert('导出 Excel 失败：' + e.message);
-  }
+  // xlsx 库按需懒加载，加载完成后再生成文件
+  ensureXLSX().then(function() {
+    try {
+      var wsData = [headers, ...rows];
+      var ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!cols'] = headers.map(function(h) { return { wch: Math.max((h||'').length * 2 + 4, 16) }; });
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
+      XLSX.writeFile(wb, filename);
+      if (typeof showToast === 'function') showToast('已导出：' + filename);
+    } catch(e) {
+      alert('导出 Excel 失败：' + e.message);
+    }
+  }).catch(function(e) { alert('导出 Excel 失败：' + ((e && e.message) || '组件加载失败')); });
 }
 
 function exportToCSV(filename, headers, rows) {
@@ -1442,6 +1445,8 @@ function importData() {
   input.onchange = function(e) {
     var file = e.target.files[0];
     if (!file) return;
+    // xlsx 库按需懒加载，加载完成后再读取解析
+    ensureXLSX().then(function() {
     var reader = new FileReader();
     reader.onload = function(ev) {
       try {
@@ -1519,6 +1524,7 @@ function importData() {
       }
     };
     reader.readAsArrayBuffer(file);
+    }).catch(function(err) { showToast('❌ ' + ((err && err.message) || 'Excel 组件加载失败')); });
   };
   input.click();
 }
